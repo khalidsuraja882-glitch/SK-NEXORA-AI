@@ -40,6 +40,7 @@ export default async function handler(req, res) {
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,13 +68,14 @@ export default async function handler(req, res) {
     );
 
     const data = await response.json().catch(() => ({}));
+
     console.log(
-    "[NEXORA] Gemini response:",
-    response.status,
-    "Time:",
-    Date.now() - startedAt,
-    "ms"
-);
+      "[NEXORA] Gemini response:",
+      response.status,
+      "Time:",
+      Date.now() - startedAt,
+      "ms"
+    );
 
     if (!response.ok) {
       return res.status(502).json({
@@ -96,7 +98,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ reply });
 
-    } catch (error) {
+  } catch (error) {
     console.error(
       "[NEXORA] ERROR:",
       error.name,
