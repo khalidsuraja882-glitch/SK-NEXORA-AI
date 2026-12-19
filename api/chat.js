@@ -2,7 +2,7 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
-      error: "Method not allowed"
+      error: "Method not allowed."
     });
   }
 
@@ -14,24 +14,24 @@ export default async function handler(req, res) {
     });
   }
 
+  const { message } = req.body || {};
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      error: "Please enter a message."
+    });
+  }
+
+  if (message.length > 10000) {
+    return res.status(400).json({
+      error: "Message is too long."
+    });
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
   try {
-    const { message } = req.body || {};
-
-    if (
-      typeof message !== "string" ||
-      !message.trim()
-    ) {
-      return res.status(400).json({
-        error: "Please enter a message."
-      });
-    }
-
-    if (message.length > 10000) {
-      return res.status(400).json({
-        error: "Message is too long."
-      });
-    }
-
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
@@ -40,22 +40,34 @@ export default async function handler(req, res) {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: message }]
+          systemInstruction: {
+            parts: [{
+              text: "You are NEXORA, an intelligent and helpful AI assistant. Reply in the same language as the user. Keep answers clear and concise."
+            }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{ text: message.trim() }]
+          }],
+          generationConfig: {
+            maxOutputTokens: 512,
+            thinkingConfig: {
+              thinkingLevel: "LOW"
             }
-          ]
+          }
         })
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       return res.status(502).json({
-        error: "AI service request failed."
+        error: `Gemini API error (${response.status}): ${
+          data.error?.message || "Request failed."
+        }`
       });
     }
 
@@ -64,13 +76,26 @@ export default async function handler(req, res) {
       .join("")
       .trim();
 
-    return res.status(200).json({
-      reply: reply || "No response was generated."
-    });
+    if (!reply) {
+      return res.status(502).json({
+        error: "Gemini returned an empty response."
+      });
+    }
+
+    return res.status(200).json({ reply });
 
   } catch (error) {
+    if (error.name === "AbortError") {
+      return res.status(504).json({
+        error: "NEXORA took too long to respond. Please try again."
+      });
+    }
+
     return res.status(500).json({
-      error: "Internal server error."
+      error: "Unable to connect to the AI service."
     });
+
+  } finally {
+    clearTimeout(timeout);
   }
 }
