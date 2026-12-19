@@ -32,6 +32,12 @@ export default async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 20000);
 
   try {
+    console.log("[NEXORA] Request received");
+
+    const startedAt = Date.now();
+
+    console.log("[NEXORA] Connecting to Gemini...");
+
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
       {
@@ -62,6 +68,13 @@ export default async function handler(req, res) {
     );
 
     const data = await response.json().catch(() => ({}));
+    console.log(
+    "[NEXORA] Gemini response:",
+    response.status,
+    "Time:",
+    Date.now() - startedAt,
+    "ms"
+);
 
     if (!response.ok) {
       return res.status(502).json({
@@ -84,7 +97,13 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ reply });
 
-  } catch (error) {
+    } catch (error) {
+    console.error(
+      "[NEXORA] ERROR:",
+      error.name,
+      error.message
+    );
+
     if (error.name === "AbortError") {
       return res.status(504).json({
         error: "NEXORA took too long to respond. Please try again."
