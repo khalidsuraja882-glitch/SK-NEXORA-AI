@@ -14,6 +14,7 @@
 <div class="workspace">
 
     <aside class="workspace-sidebar" id="workspaceSidebar">
+
         <a href="/" class="workspace-brand">
             <span class="logo-icon">N</span>
             <span>SK NEXORA <b>AI</b></span>
@@ -29,49 +30,57 @@
             <button class="tool-option active" data-tool="chat">
                 <span>💬</span> AI Chat
             </button>
-
             <button class="tool-option" data-tool="image">
                 <span>🎨</span> AI Image
             </button>
-
             <button class="tool-option" data-tool="voice">
                 <span>🎙️</span> AI Voice
             </button>
-
             <button class="tool-option" data-tool="coding">
                 <span>💻</span> AI Coding
             </button>
-
             <button class="tool-option" data-tool="photo">
                 <span>🖼️</span> Photo Editor
             </button>
-
             <button class="tool-option" data-tool="website">
                 <span>🌐</span> Website Builder
             </button>
-
             <button class="tool-option" data-tool="translator">
                 <span>🌍</span> Translator
             </button>
-
             <button class="tool-option" data-tool="learning">
                 <span>📚</span> AI Learning
             </button>
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="/" class="sidebar-home">← Back to Homepage</a>
+            <a href="/" class="sidebar-home">
+                ← Back to Homepage
+            </a>
+
             <div class="sidebar-branding">
                 Powered by<br>
                 <b>SK KHALEED STUDIO</b>
             </div>
+
+            <button class="profile-button" id="profileButton">
+                <span class="profile-avatar">SK</span>
+                <span class="profile-details">
+                    <b>My Profile</b>
+                    <small>Personal account</small>
+                </span>
+                <span class="profile-menu-icon">⋯</span>
+            </button>
         </div>
+
     </aside>
 
     <main class="workspace-main">
 
         <header class="workspace-header">
-            <button class="sidebar-toggle" id="sidebarToggle">
+
+            <button class="sidebar-toggle" id="sidebarToggle"
+                aria-label="Open menu">
                 ☰
             </button>
 
@@ -83,50 +92,57 @@
                 </div>
             </div>
 
-            <button class="header-new-chat" id="headerNewChat">
-                ＋ New Chat
-            </button>
         </header>
 
         <section class="workspace-content">
 
             <div class="chat-welcome" id="chatWelcome">
+
                 <div class="welcome-orb">N</div>
 
-                <span class="tag">INTELLIGENCE THAT BUILDS THE FUTURE</span>
+                <span class="tag">
+                    INTELLIGENCE THAT BUILDS THE FUTURE
+                </span>
 
-                <h1>How can I help you today?</h1>
+                <h1>What can I help you with?</h1>
 
                 <p>
-                    Ask questions, create ideas, write code
-                    and explore the power of AI.
+                    Ask anything, explore ideas, create content
+                    and bring your projects to life.
                 </p>
 
                 <div class="suggestion-grid">
-                    <button class="suggestion-card" data-prompt="Help me write a professional message.">
+
+                    <button class="suggestion-card"
+                        data-prompt="Help me write a professional message.">
                         <span>✍️</span>
                         <b>Write anything</b>
                         <small>Create professional content</small>
                     </button>
 
-                    <button class="suggestion-card" data-prompt="Teach me how to build a website step by step.">
+                    <button class="suggestion-card"
+                        data-prompt="Teach me how to build a website step by step.">
                         <span>💻</span>
                         <b>Build a website</b>
                         <small>Plan and develop projects</small>
                     </button>
 
-                    <button class="suggestion-card" data-prompt="Explain an interesting technology topic.">
+                    <button class="suggestion-card"
+                        data-prompt="Explain an interesting technology topic.">
                         <span>🧠</span>
                         <b>Learn something</b>
                         <small>Explore new knowledge</small>
                     </button>
 
-                    <button class="suggestion-card" data-prompt="Help me generate a creative image prompt.">
+                    <button class="suggestion-card"
+                        data-prompt="Help me generate a creative image prompt.">
                         <span>🎨</span>
                         <b>Explore creativity</b>
                         <small>Develop creative ideas</small>
                     </button>
+
                 </div>
+
             </div>
 
             <div class="chat-messages" id="chatMessages"></div>
@@ -146,6 +162,19 @@
             </div>
 
             <form class="chat-input-area" id="chatForm">
+
+                <label for="fileInput" class="attach-button"
+                    aria-label="Attach image or file">
+                    ＋
+                </label>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept="image/*,.pdf,.txt,.doc,.docx"
+                    hidden
+                >
+
                 <textarea
                     id="chatInput"
                     placeholder="Message SK NEXORA AI..."
@@ -154,9 +183,11 @@
                     required
                 ></textarea>
 
-                <button type="submit" id="sendButton" aria-label="Send message">
+                <button type="submit" id="sendButton"
+                    aria-label="Send message">
                     ➤
                 </button>
+
             </form>
 
             <p class="chat-disclaimer">
