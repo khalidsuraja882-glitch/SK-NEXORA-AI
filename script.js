@@ -600,3 +600,51 @@ chatInput?.addEventListener("input", () => {
 
 console.log("SK NEXORA AI Website Loaded Successfully!");
 console.log("NEXORA Chat Workspace Initialized.");
+
+// =====================================
+// FILE ATTACHMENT - SK NEXORA AI
+// =====================================
+
+const fileInput = $("#fileInput");
+const attachButton = $(".attach-button");
+
+let selectedFile = null;
+
+const filePreview = document.createElement("div");
+filePreview.className = "nexora-file-preview";
+filePreview.hidden = true;
+
+chatForm?.parentElement?.insertBefore(
+    filePreview,
+    chatForm
+);
+
+fileInput?.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+
+    if (!file) return;
+
+    selectedFile = file;
+
+    filePreview.replaceChildren();
+    filePreview.hidden = false;
+
+    const fileName = document.createElement("span");
+    fileName.textContent = "📎 " + file.name;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "✕";
+    removeButton.setAttribute("aria-label", "Remove attachment");
+
+    removeButton.addEventListener("click", () => {
+        selectedFile = null;
+        fileInput.value = "";
+        filePreview.replaceChildren();
+        filePreview.hidden = true;
+    });
+
+    filePreview.append(fileName, removeButton);
+});
+
+console.log("NEXORA File Attachment Ready.");
