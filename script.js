@@ -478,63 +478,48 @@ async function sendToNexora(message) {
 // =====================================
 // CHAT SUBMISSION
 // =====================================
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
 
-if (chatForm && chatInput && chatMessages) {
-    chatForm.addEventListener("submit", async event => {
-        event.preventDefault();
+        reader.onload = () => {
+            resolve(reader.result.split(",")[1]);
+        };
 
-        if (isSending) return;
+        reader.onerror = () => {
+            reject(new Error("Unable to read image."));
+        };
 
-        const message = chatInput.value.trim();
-        if (!message) return;
-
-        isSending = true;
-
-        if (chatWelcome) {
-            chatWelcome.hidden = true;
-        }
-
-        addMessage(message, "user");
-
-        chatInput.value = "";
-        chatInput.style.height = "auto";
-
-        if (sendButton) sendButton.disabled = true;
-        chatInput.disabled = true;
-
-        if (chatLoading) chatLoading.hidden = false;
-
-        try {
-            const reply = await sendToNexora(message);
-
-            if (chatLoading) chatLoading.hidden = true;
-
-            await typeResponse(reply);
-
-            conversationStarted = true;
-
-        } catch (error) {
-            console.error("NEXORA Chat Error:", error);
-
-            if (chatLoading) chatLoading.hidden = true;
-
-            addMessage(
-                error.message ||
-                "Something went wrong. Please try again.",
-                "ai"
-            );
-
-        } finally {
-            isSending = false;
-
-            if (sendButton) sendButton.disabled = false;
-
-            chatInput.disabled = false;
-            chatInput.focus();
-        }
+        reader.readAsDataURL(file);
     });
 }
 
+async function sendToNexora(message, image = null) {
+    const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message, image })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || "Unable to connect to NEXORA AI."
+        );
+    }
+
+    if (
+        typeof data.reply !== "string" ||
+        !data.reply.trim()
+    ) {
+        throw new Error("NEXORA returned an empty response.");
+    }
+
+    return data.reply;
+}
 // =====================================
 // NEW CHAT
 // =====================================
