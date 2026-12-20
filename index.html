@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +12,7 @@
 <body>
 
 <header class="navbar">
-    <a href="#home" class="logo">
+    <a href="/" class="logo">
         <span class="logo-icon">N</span>
         <span>SK NEXORA <b>AI</b></span>
     </a>
@@ -24,11 +25,11 @@
     </nav>
 
     <div class="nav-actions">
-        <a href="#chat" class="login-btn">Login</a>
-        <a href="#chat" class="signup-btn">Get Started</a>
+        <a href="/chat" class="login-btn">Login</a>
+        <a href="/chat" class="signup-btn">Get Started</a>
     </div>
 
-    <button class="menu-btn" id="menuBtn">☰</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
 </header>
 
 <main>
@@ -42,14 +43,14 @@
         <h2>Intelligence That Builds the Future.</h2>
 
         <p>
-            Hello! I'm NEXORA, your intelligent AI assistant.
-            Explore powerful AI tools, create amazing content,
-            learn new skills and unlock endless possibilities.
+            Discover a smarter way to communicate, create,
+            learn and innovate. Explore powerful AI tools
+            in one intelligent platform.
         </p>
 
         <div class="hero-buttons">
-            <a href="#chat" class="primary-btn">Start AI Chat →</a>
-            <a href="#about" class="secondary-btn">Explore More</a>
+            <a href="/chat" class="primary-btn">Start AI Chat →</a>
+            <a href="#tools" class="secondary-btn">Explore Tools</a>
         </div>
     </div>
 
@@ -57,150 +58,100 @@
         <div class="ai-orb">
             <div class="orb-letter">N</div>
         </div>
-        <div class="glow"></div>
-        <p>YOUR INTELLIGENT AI ASSISTANT</p>
+        <p>YOUR INTELLIGENT AI PLATFORM</p>
     </div>
 </section>
 
-<!-- AI CHAT -->
-<section class="chat-section" id="chat">
-    <div class="section-heading">
-        <span>YOUR AI ASSISTANT</span>
-        <h2>Chat with <b>NEXORA</b></h2>
-        <p>Ask questions, explore ideas and get intelligent answers.</p>
-    </div>
-
-    <div class="chat-container">
-        <div class="chat-header">
-            <div class="chat-avatar">N</div>
-            <div>
-                <h3>SK NEXORA AI</h3>
-                <span class="online-status">● Ready to assist</span>
-            </div>
-        </div>
-
-        <div class="chat-messages" id="chatMessages">
-            <div class="message ai-message">
-                <div class="message-avatar">N</div>
-                <div class="message-content">
-                    Hello! I'm NEXORA, your AI assistant.
-                    How can I help you today?
-                </div>
-            </div>
-        </div>
-
-        <div class="chat-loading" id="chatLoading" hidden>
-            NEXORA is thinking...
-        </div>
-
-        <form class="chat-input-area" id="chatForm" onsubmit="return false;">
-            <input
-                type="text"
-                id="chatInput"
-                placeholder="Ask NEXORA anything..."
-                autocomplete="off"
-                maxlength="10000"
-                required
-            >
-            <button type="submit" id="sendButton">Send ➤</button>
-        </form>
-
-        <p class="chat-disclaimer">
-            AI responses may contain mistakes. Please verify important information.
-        </p>
-    </div>
-</section>
-
-<!-- AI TOOLS -->
 <section class="tools-section" id="tools">
     <div class="section-heading">
         <span>POWERFUL TECHNOLOGY</span>
         <h2>Explore Our <b>AI Tools</b></h2>
-        <p>Everything you need, powered by Artificial Intelligence.</p>
+        <p>Everything you need in one intelligent workspace.</p>
     </div>
 
     <div class="tools-grid">
-        <a href="#chat" class="tool-card">
+
+        <a href="/chat" class="tool-card">
             <div class="tool-icon">💬</div>
             <h3>AI Chat</h3>
-            <p>Chat, ask questions and get intelligent answers.</p>
+            <p>Ask questions and get intelligent answers.</p>
+            <span>Open Tool →</span>
+        </a>
+
+        <a href="/chat?tool=image" class="tool-card">
+            <div class="tool-icon">🎨</div>
+            <h3>AI Image</h3>
+            <p>Create images from your creative ideas.</p>
             <span>Explore Tool →</span>
         </a>
 
-        <a href="#chat" class="tool-card">
+        <a href="/chat?tool=voice" class="tool-card">
             <div class="tool-icon">🎙️</div>
             <h3>AI Voice</h3>
-            <p>Talk to your AI assistant using your voice.</p>
-            <span>Coming Soon →</span>
+            <p>Explore voice-based AI experiences.</p>
+            <span>Explore Tool →</span>
         </a>
 
-        <a href="#chat" class="tool-card">
-            <div class="tool-icon">🎨</div>
-            <h3>AI Image</h3>
-            <p>Generate creative images from text descriptions.</p>
-            <span>Coming Soon →</span>
-        </a>
-
-        <a href="#chat" class="tool-card">
-            <div class="tool-icon">🖼️</div>
-            <h3>Photo Editor</h3>
-            <p>Edit and enhance your photographs with AI.</p>
-            <span>Coming Soon →</span>
-        </a>
-
-        <a href="#chat" class="tool-card">
+        <a href="/chat?tool=coding" class="tool-card">
             <div class="tool-icon">💻</div>
             <h3>AI Coding</h3>
-            <p>Write, understand and improve programming code.</p>
-            <span>Coming Soon →</span>
+            <p>Write and understand programming code.</p>
+            <span>Explore Tool →</span>
         </a>
 
-        <a href="#chat" class="tool-card">
+        <a href="/chat?tool=photo" class="tool-card">
+            <div class="tool-icon">🖼️</div>
+            <h3>Photo Editor</h3>
+            <p>Explore AI-powered photo editing.</p>
+            <span>Explore Tool →</span>
+        </a>
+
+        <a href="/chat?tool=website" class="tool-card">
             <div class="tool-icon">🌐</div>
             <h3>Website Builder</h3>
-            <p>Create beautiful websites with AI assistance.</p>
-            <span>Coming Soon →</span>
+            <p>Plan and create beautiful websites.</p>
+            <span>Explore Tool →</span>
         </a>
 
-        <a href="#chat" class="tool-card">
+        <a href="/chat?tool=translator" class="tool-card">
             <div class="tool-icon">🌍</div>
             <h3>AI Translator</h3>
-            <p>Translate text between different languages.</p>
-            <span>Coming Soon →</span>
+            <p>Translate text between languages.</p>
+            <span>Explore Tool →</span>
         </a>
 
-        <a href="#chat" class="tool-card">
+        <a href="/chat?tool=learning" class="tool-card">
             <div class="tool-icon">📚</div>
             <h3>AI Learning</h3>
-            <p>Learn new subjects and develop useful skills.</p>
-            <span>Coming Soon →</span>
+            <p>Learn subjects and develop new skills.</p>
+            <span>Explore Tool →</span>
         </a>
+
     </div>
 </section>
 
-<!-- ABOUT -->
 <section class="about-section" id="about">
     <div class="about-content">
         <span class="tag">ABOUT OUR PLATFORM</span>
         <h2>Meet <span>SK NEXORA AI</span></h2>
 
         <p>
-            SK NEXORA AI is a next-generation artificial
-            intelligence platform designed to help people
-            communicate, create, learn and innovate.
+            SK NEXORA AI is an artificial intelligence
+            platform designed to help people communicate,
+            create, learn and innovate.
 
             Our mission is to make AI simple, accessible
             and useful for everyone.
         </p>
 
-        <a href="#tools" class="primary-btn">Discover Our Tools →</a>
+        <a href="/chat" class="primary-btn">Enter AI Workspace →</a>
     </div>
 
     <div class="about-features">
-        <div>✦ Powerful AI Technology</div>
+        <div>✦ Intelligent AI Assistance</div>
         <div>✦ Modern User Experience</div>
         <div>✦ Multiple AI Tools</div>
-        <div>✦ Mobile Friendly</div>
+        <div>✦ Mobile Friendly Design</div>
         <div>✦ Built for Innovation</div>
     </div>
 </section>
@@ -208,7 +159,7 @@
 <section class="cta-section">
     <h2>Ready to Explore the Future?</h2>
     <p>Start your journey with SK NEXORA AI today.</p>
-    <a href="#chat" class="primary-btn">Start Chatting →</a>
+    <a href="/chat" class="primary-btn">Start Chatting →</a>
 </section>
 
 </main>
