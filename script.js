@@ -445,37 +445,6 @@ async function typeResponse(reply) {
 }
 
 // =====================================
-// GEMINI BACKEND CONNECTION
-// =====================================
-
-async function sendToNexora(message) {
-    const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message })
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(
-            data.error || "Unable to connect to NEXORA AI."
-        );
-    }
-
-    if (
-        typeof data.reply !== "string" ||
-        !data.reply.trim()
-    ) {
-        throw new Error("NEXORA returned an empty response.");
-    }
-
-    return data.reply;
-}
-
-// =====================================
 // CHAT SUBMISSION
 // =====================================
 function fileToBase64(file) {
@@ -519,6 +488,108 @@ async function sendToNexora(message, image = null) {
     }
 
     return data.reply;
+}
+// =====================================
+// CHAT FORM SUBMISSION
+// =====================================
+
+if (chatForm && chatInput && chatMessages) {
+    chatForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (isSending) return;
+
+        const message = chatInput.value.trim();
+        const imageFile = selectedFile;
+
+        if (!message && !imageFile) return;
+
+        if (imageFile) {
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(imageFile.type)) {
+                addMessage("Please select a JPG, PNG, or WebP image.", "ai");
+                return;
+            }
+
+            if (imageFile.size > 3 * 1024 * 1024) {
+                addMessage("Image must be smaller than 3 MB.", "ai");
+                return;
+            }
+        }
+
+        isSending = true;
+
+        if (chatWelcome) chatWelcome.hidden = true;
+
+        addMessage(
+            message || "Please analyze this image.",
+            "user"
+        );
+
+        chatInput.value = "";
+        chatInput.style.height = "auto";
+
+        if (sendButton) sendButton.disabled = true;
+        chatInput.disabled = true;
+
+        if (chatLoading) chatLoading.hidden = false;
+
+        try {
+            let imageData = null;
+
+            if (imageFile) {
+                const base64 = await fileToBase64(imageFile);
+
+                imageData = {
+                    mimeType: imageFile.type,
+                    data: base64
+                };
+            }
+
+            const reply = await sendToNexora(
+                message || "Please analyze this image.",
+                imageData
+            );
+
+            if (chatLoading) chatLoading.hidden = true;
+
+            await typeResponse(reply);
+
+            conversationStarted = true;
+
+            selectedFile = null;
+
+            if (fileInput) fileInput.value = "";
+
+            if (filePreview) {
+                filePreview.replaceChildren();
+                filePreview.hidden = true;
+            }
+
+        } catch (error) {
+            console.error("NEXORA Chat Error:", error);
+
+            if (chatLoading) chatLoading.hidden = true;
+
+            addMessage(
+                error.message || "Something went wrong. Please try again.",
+                "ai"
+            );
+
+        } finally {
+            isSending = false;
+
+            if (sendButton) sendButton.disabled = false;
+
+            chatInput.disabled = false;
+            chatInput.focus();
+        }
+    });
 }
 // =====================================
 // NEW CHAT
