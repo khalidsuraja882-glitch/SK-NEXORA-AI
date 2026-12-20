@@ -6,11 +6,12 @@ export default async function handler(req, res) {
     });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-  if (!apiKey) {
+  if (!accountId || !apiToken) {
     return res.status(500).json({
-      error: "API configuration is missing."
+      error: "Cloudflare API configuration is missing."
     });
   }
 
@@ -22,9 +23,9 @@ export default async function handler(req, res) {
     });
   }
 
-  if (prompt.length > 4000) {
+  if (prompt.trim().length > 2048) {
     return res.status(400).json({
-      error: "Image description is too long."
+      error: "Image description must not exceed 2048 characters."
     });
   }
 
@@ -33,57 +34,45 @@ export default async function handler(req, res) {
 
   try {
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
+          "Authorization": `Bearer ${apiToken}`,
+          "Content-Type": "application/json"
         },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [{
-              text: `Generate an actual image based on this description: ${prompt.trim()}`
-            }]
-          }],
-          generationConfig: {
-            responseModalities: ["TEXT", "IMAGE"]
-          }
+          prompt: prompt.trim(),
+          steps: 4
         })
       }
     );
 
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-      console.error("[NEXORA IMAGE]", response.status, data.error);
+    if (!response.ok || !data.success) {
+      console.error("[NEXORA CLOUDFLARE IMAGE]", response.status, data.errors);
 
       return res.status(502).json({
-        error: data.error?.message || "Image generation failed."
+        error:
+          data.errors?.[0]?.message ||
+          "Cloudflare image generation failed."
       });
     }
 
-    const parts = data.candidates?.[0]?.content?.parts || [];
+    const image = data.result?.image;
 
-    const imagePart = parts.find(
-      part => part.inlineData?.data || part.inline_data?.data
-    );
-
-    if (!imagePart) {
+    if (!image) {
       return res.status(502).json({
-        error: "Gemini did not return an image. Please try another prompt."
+        error: "Cloudflare did not return an image. Please try again."
       });
     }
-
-    const imageData =
-      imagePart.inlineData || imagePart.inline_data;
 
     return res.status(200).json({
       success: true,
-      image: imageData.data,
-      mimeType: imageData.mimeType || imageData.mime_type || "image/png"
+      image,
+      mimeType: "image/jpeg"
     });
 
   } catch (error) {
