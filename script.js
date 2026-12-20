@@ -489,8 +489,10 @@ async function sendToNexora(message, image = null) {
 
     return data.reply;
 }
+
 // =====================================
 // CHAT FORM SUBMISSION
+// AI CHAT + REAL AI IMAGE GENERATION
 // =====================================
 
 if (chatForm && chatInput && chatMessages) {
@@ -502,7 +504,18 @@ if (chatForm && chatInput && chatMessages) {
         const message = chatInput.value.trim();
         const imageFile = selectedFile;
 
+        const activeTool =
+            document.querySelector(".tool-option.active")?.dataset.tool || "chat";
+
         if (!message && !imageFile) return;
+
+        if (activeTool === "image" && imageFile) {
+            addMessage(
+                "Image upload editing is not available yet. Please describe the image you want to generate.",
+                "ai"
+            );
+            return;
+        }
 
         if (imageFile) {
             const allowedTypes = [
@@ -540,27 +553,123 @@ if (chatForm && chatInput && chatMessages) {
         if (chatLoading) chatLoading.hidden = false;
 
         try {
-            let imageData = null;
 
-            if (imageFile) {
-                const base64 = await fileToBase64(imageFile);
+            // =====================================
+            // REAL AI IMAGE GENERATION
+            // =====================================
 
-                imageData = {
-                    mimeType: imageFile.type,
-                    data: base64
-                };
+            if (activeTool === "image") {
+
+                const response = await fetch("/api/generate-image", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        prompt: message
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success || !result.image) {
+                    throw new Error(
+                        result.error || "Image generation failed."
+                    );
+                }
+
+                const mimeType = result.mimeType || "image/png";
+
+                if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+                    throw new Error("The generated image format is not supported.");
+                }
+
+                const imageURL =
+                    `data:${mimeType};base64,${result.image}`;
+
+                if (chatLoading) chatLoading.hidden = true;
+
+                addMessage("Your image has been generated successfully.", "ai");
+
+                const imageContainer = document.createElement("div");
+
+                imageContainer.style.cssText = `
+                    margin: 12px 0 20px;
+                    max-width: 520px;
+                    width: 100%;
+                `;
+
+                const generatedImage = document.createElement("img");
+
+                generatedImage.src = imageURL;
+                generatedImage.alt = "AI generated image";
+
+                generatedImage.style.cssText = `
+                    display: block;
+                    width: 100%;
+                    height: auto;
+                    border-radius: 16px;
+                    border: 1px solid rgba(157, 0, 255, 0.4);
+                `;
+
+                const downloadButton = document.createElement("a");
+
+                downloadButton.href = imageURL;
+                downloadButton.download = "SK-NEXORA-AI-Image.png";
+                downloadButton.textContent = "Download Image";
+
+                downloadButton.style.cssText = `
+                    display: inline-block;
+                    margin-top: 12px;
+                    padding: 11px 18px;
+                    border-radius: 10px;
+                    background: #7200ff;
+                    color: white;
+                    text-decoration: none;
+                    font-weight: 600;
+                `;
+
+                imageContainer.appendChild(generatedImage);
+                imageContainer.appendChild(downloadButton);
+
+                chatMessages.appendChild(imageContainer);
+
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                conversationStarted = true;
+
+            } else {
+
+                // =====================================
+                // NORMAL AI CHAT
+                // =====================================
+
+                let imageData = null;
+
+                if (imageFile) {
+                    const base64 = await fileToBase64(imageFile);
+
+                    imageData = {
+                        mimeType: imageFile.type,
+                        data: base64
+                    };
+                }
+
+                const reply = await sendToNexora(
+                    message || "Please analyze this image.",
+                    imageData
+                );
+
+                if (chatLoading) chatLoading.hidden = true;
+
+                await typeResponse(reply);
+
+                conversationStarted = true;
             }
 
-            const reply = await sendToNexora(
-                message || "Please analyze this image.",
-                imageData
-            );
-
-            if (chatLoading) chatLoading.hidden = true;
-
-            await typeResponse(reply);
-
-            conversationStarted = true;
+            // =====================================
+            // CLEAR ATTACHMENT
+            // =====================================
 
             selectedFile = null;
 
@@ -572,7 +681,8 @@ if (chatForm && chatInput && chatMessages) {
             }
 
         } catch (error) {
-            console.error("NEXORA Chat Error:", error);
+
+            console.error("NEXORA Error:", error);
 
             if (chatLoading) chatLoading.hidden = true;
 
@@ -582,6 +692,7 @@ if (chatForm && chatInput && chatMessages) {
             );
 
         } finally {
+
             isSending = false;
 
             if (sendButton) sendButton.disabled = false;
@@ -591,6 +702,7 @@ if (chatForm && chatInput && chatMessages) {
         }
     });
 }
+
 // =====================================
 // NEW CHAT
 // =====================================
