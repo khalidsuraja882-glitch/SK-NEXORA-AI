@@ -1,41 +1,289 @@
 
-/* ==================================
-   SK NEXORA AI - CHAT INTERFACE
-   NEW CHATGPT STYLE
-================================== */
+/* =========================================
+   SK NEXORA AI
+   COMPLETE CHATGPT-STYLE DESIGN
+   Powered by SK KHALEED STUDIO
+========================================= */
 
-.workspace-page {
-    background: #080510;
-    color: #ffffff;
+:root {
+    --bg: #080510;
+    --surface: #100b19;
+    --surface-2: #191222;
+    --surface-3: #241832;
+    --purple: #8b35d1;
+    --purple-light: #a855f7;
+    --pink: #e879f9;
+    --white: #ffffff;
+    --muted: #a99bb8;
+    --border: rgba(255,255,255,.09);
+    --sidebar-width: 270px;
+    --radius: 16px;
 }
 
-.workspace-page .workspace {
-    min-height: 100dvh;
-    height: 100dvh;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    line-height: 1.6;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* GENERAL SCROLLBAR */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #49305f transparent;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #49305f;
+    border-radius: 20px;
+}
+
+/* =========================================
+   WORKSPACE
+========================================= */
+
+.workspace-page {
+    background: var(--bg);
+    color: var(--white);
     overflow: hidden;
 }
 
+.workspace-page .workspace {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.workspace-page .workspace-sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    background: #0e0916;
+    border-right: 1px solid var(--border);
+    transition: transform .3s ease;
+    z-index: 50;
+}
+
+.workspace-page .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 24px;
+}
+
+.workspace-page .sidebar-brand h2 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.workspace-page .sidebar-brand span {
+    color: var(--purple-light);
+}
+
+.workspace-page .sidebar-brand img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.workspace-page .new-chat-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: white;
+    transition: .2s;
+}
+
+.workspace-page .new-chat-button:hover {
+    background: var(--surface-3);
+    border-color: var(--purple);
+}
+
+.workspace-page .sidebar-section-title {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    padding: 0 12px 12px;
+    text-transform: uppercase;
+}
+
+.workspace-page .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.workspace-page .nav-links button,
+.workspace-page .nav-links a,
+.workspace-page .sidebar-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #d6cadd;
+    text-align: left;
+    transition: .2s;
+}
+
+.workspace-page .nav-links button:hover,
+.workspace-page .nav-links a:hover,
+.workspace-page .sidebar-link:hover {
+    background: var(--surface-3);
+    color: white;
+}
+
+.workspace-page .sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* =========================================
+   PROFILE
+========================================= */
+
+.workspace-page .profile-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: white;
+    text-align: left;
+}
+
+.workspace-page .profile-avatar {
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    font-weight: 800;
+}
+
+.workspace-page .profile-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.workspace-page .profile-details small {
+    color: var(--muted);
+}
+
+.workspace-page .profile-menu-icon {
+    margin-left: auto;
+}
+
+/* =========================================
+   MAIN WORKSPACE
+========================================= */
+
 .workspace-page .workspace-main {
+    flex: 1;
     min-width: 0;
     height: 100dvh;
     display: flex;
     flex-direction: column;
+    position: relative;
+    background: var(--bg);
 }
 
 .workspace-page .workspace-header {
     min-height: 65px;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
     gap: 14px;
-    padding: 10px 22px;
-    border-bottom: 1px solid rgba(255,255,255,.07);
-    background: #080510;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,5,16,.96);
+}
+
+.workspace-page .workspace-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.workspace-page .workspace-header button {
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+    padding: 7px;
+    border-radius: 9px;
+}
+
+.workspace-page .workspace-header button:hover {
+    background: var(--surface-3);
 }
 
 .workspace-page .header-new-chat {
-    display: none !important;
+    display: none;
 }
+
+/* =========================================
+   CHAT CONTENT
+========================================= */
 
 .workspace-page .workspace-content {
     flex: 1;
@@ -44,56 +292,312 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    padding: 30px 18px;
+    padding: 35px 22px;
 }
 
 .workspace-page #chatWelcome {
+    width: 100%;
+    max-width: 850px;
     margin: auto;
-    padding: 30px 0;
+    padding: 35px 0;
+    text-align: center;
 }
+
+.workspace-page #chatWelcome h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 14px;
+}
+
+.workspace-page #chatWelcome h1 span {
+    background: linear-gradient(90deg, var(--purple-light), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.workspace-page #chatWelcome p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* =========================================
+   SUGGESTION CARDS
+========================================= */
 
 .workspace-page #chatWelcome .suggestion-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 30px;
+    gap: 13px;
+    margin-top: 35px;
 }
+
+.workspace-page .suggestion-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+    color: white;
+    text-align: left;
+    transition: .2s;
+    cursor: pointer;
+}
+
+.workspace-page .suggestion-card:hover {
+    background: var(--surface-2);
+    border-color: var(--purple);
+    transform: translateY(-2px);
+}
+
+.workspace-page .suggestion-card strong {
+    font-size: 14px;
+}
+
+.workspace-page .suggestion-card small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   CHAT MESSAGES
+========================================= */
+
+.workspace-page #chatMessages {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.workspace-page .message {
+    width: 100%;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    animation: messageIn .25s ease;
+}
+
+.workspace-page .user-message {
+    justify-content: flex-end;
+}
+
+.workspace-page .assistant-message {
+    justify-content: flex-start;
+}
+
+.workspace-page .message-content {
+    max-width: 85%;
+    padding: 14px 17px;
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+
+.workspace-page .user-message .message-content {
+    background: #30203f;
+    border: 1px solid rgba(168,85,247,.2);
+    border-bottom-right-radius: 5px;
+}
+
+.workspace-page .assistant-message .message-content {
+    background: transparent;
+    color: #eee6f5;
+    padding-left: 0;
+}
+
+.workspace-page .message-content p {
+    margin-bottom: 12px;
+}
+
+.workspace-page .message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.workspace-page .message-content pre {
+    overflow-x: auto;
+    padding: 16px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #120d1b;
+    border: 1px solid var(--border);
+}
+
+.workspace-page .message-content code {
+    font-family: Consolas, monospace;
+    color: #e3b5ff;
+}
+
+.workspace-page .message-content ul,
+.workspace-page .message-content ol {
+    padding-left: 23px;
+    margin: 10px 0;
+}
+
+.workspace-page .message-content h1,
+.workspace-page .message-content h2,
+.workspace-page .message-content h3 {
+    margin: 16px 0 9px;
+    line-height: 1.35;
+}
+
+.workspace-page .message-content img {
+    max-width: 100%;
+    border-radius: 12px;
+}
+
+.workspace-page .message-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.workspace-page .message-actions button {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.workspace-page .message-actions button:hover {
+    color: white;
+    border-color: var(--purple);
+}
+
+/* =========================================
+   LOADING
+========================================= */
+
+.workspace-page #chatLoading {
+    width: 100%;
+    max-width: 850px;
+    margin: 15px auto;
+    color: var(--muted);
+}
+
+.workspace-page .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.workspace-page .typing-indicator span {
+    width: 7px;
+    height: 7px;
+    background: var(--purple-light);
+    border-radius: 50%;
+    animation: typing 1s infinite ease-in-out;
+}
+
+.workspace-page .typing-indicator span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.workspace-page .typing-indicator span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+/* =========================================
+   INPUT AREA
+========================================= */
 
 .workspace-page .workspace-input-area {
     width: 100%;
-    padding: 12px 16px 16px;
-    background: #080510;
-    border-top: 1px solid rgba(255,255,255,.05);
+    padding: 13px 20px 17px;
+    background: var(--bg);
+    border-top: 1px solid rgba(255,255,255,.04);
+}
+
+.workspace-page .workspace-input-area form {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
 }
 
 .workspace-page .selected-tool {
-    display: none;
+    max-width: 850px;
+    margin: 0 auto 8px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .workspace-page .chat-input-area {
+    width: 100%;
     min-height: 62px;
-    border-radius: 24px;
-    background: #171220;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 12px;
     border: 1px solid rgba(255,255,255,.15);
+    border-radius: 22px;
+    background: #171220;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.workspace-page .chat-input-area:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(139,53,209,.12);
 }
 
 .workspace-page .chat-input-area textarea {
+    flex: 1;
+    min-width: 0;
     min-height: 38px;
     max-height: 180px;
+    padding: 9px 5px;
     resize: none;
+    outline: none;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.workspace-page .chat-input-area textarea::placeholder {
+    color: #92869d;
+}
+
+.workspace-page .chat-input-area button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 13px;
+    background: var(--purple);
+    color: white;
+    transition: .2s;
+}
+
+.workspace-page .chat-input-area button:hover {
+    background: var(--purple-light);
+    transform: scale(1.04);
+}
+
+.workspace-page .chat-input-area button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 .workspace-page .attach-button {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
     background: #292033;
     color: white;
-    font-size: 25px;
+    font-size: 23px;
     cursor: pointer;
 }
 
@@ -102,110 +606,216 @@
 }
 
 .workspace-page .chat-disclaimer {
-    text-align: center;
+    margin-top: 9px;
     color: #81758e;
     font-size: 11px;
-    margin: 8px 0 0;
+    text-align: center;
 }
 
-.workspace-page .profile-button {
-    width: 100%;
+/* =========================================
+   FILE PREVIEW
+========================================= */
+
+.workspace-page .file-preview {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px;
-    border: 1px solid rgba(255,255,255,.08);
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: #171020;
-    color: white;
-    text-align: left;
-    cursor: pointer;
+    background: var(--surface-2);
 }
 
-.workspace-page .profile-avatar {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #7020a5;
-    font-weight: bold;
+.workspace-page .file-preview img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
 }
 
-.workspace-page .profile-details {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.workspace-page .profile-details small {
-    color: #aa9bb8;
-}
-
-.workspace-page .profile-menu-icon {
+.workspace-page .file-preview button {
     margin-left: auto;
-    font-size: 22px;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 19px;
+}
+
+/* =========================================
+   GENERAL BUTTONS
+========================================= */
+
+.workspace-page button:focus-visible,
+.workspace-page textarea:focus-visible,
+.workspace-page a:focus-visible {
+    outline: 2px solid var(--purple-light);
+    outline-offset: 3px;
+}
+
+.workspace-page button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   MOBILE SIDEBAR
+========================================= */
+
+.workspace-page .sidebar-overlay {
+    display: none;
 }
 
 @media (max-width: 760px) {
+    .workspace-page .workspace-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        min-width: 280px;
+        transform: translateX(-100%);
+        box-shadow: 15px 0 40px rgba(0,0,0,.35);
+    }
+
+    .workspace-page .workspace-sidebar.active {
+        transform: translateX(0);
+    }
+
+    .workspace-page .sidebar-overlay.active {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(0,0,0,.65);
+    }
+
+    .workspace-page .workspace-main {
+        width: 100%;
+    }
 
     .workspace-page .workspace-header {
         min-height: 58px;
         padding: 8px 12px;
     }
 
+    .workspace-page .header-new-chat {
+        display: flex;
+    }
+
     .workspace-page .workspace-content {
-        padding: 15px 12px;
+        padding: 18px 12px;
     }
 
     .workspace-page #chatWelcome {
-        width: 100%;
         padding: 20px 0;
     }
 
     .workspace-page #chatWelcome h1 {
-        font-size: 27px;
+        font-size: 28px;
+    }
+
+    .workspace-page #chatWelcome p {
+        font-size: 13px;
     }
 
     .workspace-page #chatWelcome .suggestion-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px;
+        margin-top: 25px;
     }
 
     .workspace-page .suggestion-card {
         min-width: 0;
-        padding: 12px 9px;
+        padding: 12px 10px;
+    }
+
+    .workspace-page .suggestion-card strong {
+        font-size: 12px;
     }
 
     .workspace-page .suggestion-card small {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .workspace-page .workspace-input-area {
-        padding: 8px 10px;
+        padding: 9px 10px;
         padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
     .workspace-page .chat-input-area {
-        width: 100%;
-        margin: 0 auto;
+        min-height: 55px;
         gap: 6px;
-        padding: 8px;
+        padding: 7px;
+        border-radius: 19px;
     }
 
     .workspace-page .chat-input-area textarea {
-        font-size: 15px;
-        padding: 9px 5px;
+        font-size: 14px;
+        min-height: 38px;
     }
 
-    .workspace-page .chat-input-area button {
-        width: 40px;
-        height: 40px;
-        padding: 0;
-        border-radius: 50%;
+    .workspace-page .chat-input-area button,
+    .workspace-page .attach-button {
+        width: 39px;
+        height: 39px;
     }
 
     .workspace-page .chat-disclaimer {
-        font-size: 10px;
+        font-size: 9px;
+    }
+
+    .workspace-page .message-content {
+        max-width: 92%;
+        padding: 12px;
+        font-size: 14px;
+    }
+}
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 380px) {
+    .workspace-page #chatWelcome h1 {
+        font-size: 24px;
+    }
+
+    .workspace-page #chatWelcome .suggestion-grid {
+        gap: 7px;
+    }
+
+    .workspace-page .suggestion-card {
+        padding: 10px 8px;
+    }
+
+    .workspace-page .chat-input-area {
+        gap: 4px;
+    }
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes messageIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: .5;
+    }
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
     }
 }
