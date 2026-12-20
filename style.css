@@ -767,3 +767,298 @@ footer p {
         padding: 10px;
     }
 }
+/* =====================================
+   SK NEXORA AI — CHAT WORKSPACE
+   ===================================== */
+
+.workspace-page {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: #080510;
+}
+
+.workspace {
+    display: flex;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #080510;
+    color: #fff;
+}
+
+/* SIDEBAR */
+.workspace-sidebar {
+    width: 270px;
+    min-width: 270px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px;
+    background: #100a1c;
+    border-right: 1px solid rgba(255,255,255,.08);
+    overflow-y: auto;
+}
+
+.workspace-sidebar button {
+    cursor: pointer;
+}
+
+.workspace-sidebar .brand {
+    margin-bottom: 28px;
+}
+
+#newChatButton,
+#headerNewChat {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #7024a8;
+    border-radius: 12px;
+    background: #241039;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#newChatButton:hover,
+#headerNewChat:hover {
+    background: #39145c;
+}
+
+.tool-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #c9bdd8;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.tool-option:hover,
+.tool-option.active {
+    background: #29143e;
+    color: #fff;
+}
+
+/* MAIN WORKSPACE */
+.workspace-main {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.workspace-header {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    background: #0c0715;
+}
+
+.workspace-header h2 {
+    font-size: 17px;
+    margin: 0;
+}
+
+#sidebarToggle {
+    display: none;
+}
+
+/* CHAT AREA */
+.workspace-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 25px 20px;
+}
+
+#chatWelcome {
+    width: 100%;
+    max-width: 760px;
+    margin: auto;
+    text-align: center;
+}
+
+#chatWelcome h1 {
+    font-size: clamp(26px, 5vw, 42px);
+    margin-bottom: 12px;
+}
+
+#chatWelcome p {
+    color: #b9adc9;
+}
+
+.suggestion-card {
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 13px;
+    background: #130c20;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+}
+
+.suggestion-card:hover {
+    border-color: #9d00ff;
+}
+
+/* MESSAGES */
+#chatMessages {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.workspace-page .message {
+    width: fit-content;
+    max-width: min(85%, 720px);
+    margin: 0;
+}
+
+.workspace-page .ai-message {
+    align-self: flex-start;
+}
+
+.workspace-page .user-message {
+    align-self: flex-end;
+}
+
+.workspace-page .ai-message .message-content {
+    background: #15101e;
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 5px 16px 16px 16px;
+    color: #f4effa;
+}
+
+.workspace-page .user-message .message-content {
+    background: #6420a0;
+    border: 0;
+    border-radius: 16px 5px 16px 16px;
+    color: #fff;
+}
+
+/* TYPING INDICATOR */
+#chatLoading {
+    width: fit-content;
+    margin: 15px auto;
+    color: #c69aff;
+    font-size: 13px;
+}
+
+/* COMPOSER */
+.workspace-page .chat-input-area {
+    width: calc(100% - 40px);
+    max-width: 850px;
+    margin: 12px auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid rgba(157,0,255,.4);
+    border-radius: 17px;
+    background: #151020;
+}
+
+.workspace-page .chat-input-area textarea,
+.workspace-page .chat-input-area input {
+    flex: 1;
+    min-width: 0;
+    max-height: 150px;
+    padding: 12px;
+    border: 0;
+    outline: none;
+    resize: vertical;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+}
+
+.workspace-page .chat-input-area button {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 11px;
+    background: #8b22d1;
+    color: #fff;
+    cursor: pointer;
+}
+
+.workspace-page .chat-input-area button:hover {
+    background: #a43bea;
+}
+
+/* COPY BUTTON */
+.nexora-copy-button {
+    padding: 7px 12px;
+    border: 1px solid #7530a8;
+    border-radius: 8px;
+    background: #28123c;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* MOBILE */
+@media (max-width: 760px) {
+    .workspace-sidebar {
+        position: fixed;
+        z-index: 1000;
+        top: 0;
+        left: -290px;
+        width: 270px;
+        height: 100dvh;
+        transition: left .25s ease;
+    }
+
+    .workspace-sidebar.open {
+        left: 0;
+    }
+
+    #sidebarToggle {
+        display: inline-flex;
+        padding: 9px;
+        border: 0;
+        border-radius: 8px;
+        background: #21132f;
+        color: #fff;
+    }
+
+    .workspace-header {
+        padding: 10px 14px;
+    }
+
+    .workspace-content {
+        padding: 18px 12px;
+    }
+
+    .workspace-page .message {
+        max-width: 92%;
+    }
+
+    .workspace-page .chat-input-area {
+        width: calc(100% - 20px);
+        margin: 8px auto;
+        margin-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .workspace-page .chat-input-area button {
+        padding: 12px;
+    }
+}
