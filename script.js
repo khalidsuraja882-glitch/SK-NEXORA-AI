@@ -1,32 +1,31 @@
-
 // =====================================
 // SK NEXORA AI
-// Official Website JavaScript
+// CHAT WORKSPACE SYSTEM
 // Powered by SK KHALEED STUDIO
 // =====================================
 
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
+
 // MOBILE NAVIGATION
-const menuBtn = document.getElementById("menuBtn");
-const navLinks = document.querySelector(".nav-links");
+const menuBtn = $("#menuBtn");
+const navLinks = $(".nav-links");
 
-if (menuBtn && navLinks) {
-    menuBtn.addEventListener("click", () => {
-        navLinks.classList.toggle("show");
-        menuBtn.textContent =
-            navLinks.classList.contains("show") ? "✕" : "☰";
-    });
-}
+menuBtn?.addEventListener("click", () => {
+    navLinks?.classList.toggle("show");
+    menuBtn.textContent =
+        navLinks?.classList.contains("show") ? "✕" : "☰";
+});
 
-// CLOSE MOBILE MENU
-document.querySelectorAll(".nav-links a").forEach(link => {
+$$(".nav-links a").forEach(link => {
     link.addEventListener("click", () => {
         navLinks?.classList.remove("show");
         if (menuBtn) menuBtn.textContent = "☰";
     });
 });
 
-// CURRENT YEAR
-const copyright = document.querySelector(".copyright");
+// COPYRIGHT
+const copyright = $(".copyright");
 
 if (copyright) {
     copyright.textContent =
@@ -34,7 +33,7 @@ if (copyright) {
 }
 
 // SMOOTH SCROLL
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+$$('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener("click", function(event) {
         const target = document.querySelector(this.getAttribute("href"));
 
@@ -46,19 +45,118 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 // =====================================
-// SK NEXORA AI CHAT SYSTEM
+// CHAT WORKSPACE ELEMENTS
 // =====================================
 
-const chatForm = document.getElementById("chatForm");
-const chatInput = document.getElementById("chatInput");
-const chatMessages = document.getElementById("chatMessages");
-const chatLoading = document.getElementById("chatLoading");
-const sendButton = document.getElementById("sendButton");
+const chatForm = $("#chatForm");
+const chatInput = $("#chatInput");
+const chatMessages = $("#chatMessages");
+const chatLoading = $("#chatLoading");
+const sendButton = $("#sendButton");
+const chatWelcome = $("#chatWelcome");
+const newChatButton = $("#newChatButton");
+const headerNewChat = $("#headerNewChat");
+const sidebarToggle = $("#sidebarToggle");
+const workspaceSidebar = $("#workspaceSidebar");
+const selectedTool = $("#selectedTool");
 
-// COPY TEXT
+let conversationStarted = false;
+let isSending = false;
+
+// =====================================
+// TOOL CONFIGURATION
+// =====================================
+
+const tools = {
+    chat: {
+        name: "AI Chat",
+        placeholder: "Ask NEXORA anything..."
+    },
+    image: {
+        name: "AI Image",
+        placeholder: "Describe the image you want to create..."
+    },
+    voice: {
+        name: "AI Voice",
+        placeholder: "Describe what you want NEXORA Voice to do..."
+    },
+    coding: {
+        name: "AI Coding",
+        placeholder: "Describe your coding project or problem..."
+    },
+    photo: {
+        name: "Photo Editor",
+        placeholder: "Describe the photo editing help you need..."
+    },
+    website: {
+        name: "Website Builder",
+        placeholder: "Describe the website you want to build..."
+    },
+    translator: {
+        name: "Translator",
+        placeholder: "Enter text you want to translate..."
+    },
+    learning: {
+        name: "AI Learning",
+        placeholder: "What would you like to learn today?"
+    }
+};
+
+function selectTool(toolName) {
+    const tool = tools[toolName] || tools.chat;
+
+    if (selectedTool) {
+        selectedTool.textContent = tool.name;
+    }
+
+    if (chatInput) {
+        chatInput.placeholder = tool.placeholder;
+    }
+
+    $$(".tool-option").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.tool === toolName
+        );
+    });
+
+    if (workspaceSidebar) {
+        workspaceSidebar.classList.remove("open");
+    }
+
+    if (chatInput) chatInput.focus();
+}
+
+$$(".tool-option").forEach(button => {
+    button.addEventListener("click", () => {
+        selectTool(button.dataset.tool);
+    });
+});
+
+// LOAD TOOL FROM URL
+const params = new URLSearchParams(window.location.search);
+const initialTool = params.get("tool");
+
+if (initialTool && tools[initialTool]) {
+    selectTool(initialTool);
+}
+
+// =====================================
+// MOBILE SIDEBAR
+// =====================================
+
+sidebarToggle?.addEventListener("click", () => {
+    workspaceSidebar?.classList.toggle("open");
+});
+
+// =====================================
+// COPY SYSTEM
+// =====================================
+
 async function copyText(text, button) {
     try {
         await navigator.clipboard.writeText(text);
+
         button.textContent = "Copied ✓";
         button.classList.add("copied");
 
@@ -73,18 +171,9 @@ async function copyText(text, button) {
     }
 }
 
-// ADD COPY BLOCK
-function addCopyBlock(parent, text) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "nexora-copy-block";
-
-    const toolbar = document.createElement("div");
-    toolbar.className = "copy-toolbar";
-
-    const label = document.createElement("span");
-    label.textContent = "COPY-READY TEXT";
-
+function createCopyButton(text) {
     const button = document.createElement("button");
+
     button.type = "button";
     button.className = "nexora-copy-button";
     button.textContent = "Copy";
@@ -93,59 +182,183 @@ function addCopyBlock(parent, text) {
         copyText(text, button);
     });
 
-    const pre = document.createElement("pre");
-    const code = document.createElement("code");
-    code.textContent = text;
-
-    toolbar.appendChild(label);
-    toolbar.appendChild(button);
-    pre.appendChild(code);
-
-    wrapper.appendChild(toolbar);
-    wrapper.appendChild(pre);
-    parent.appendChild(wrapper);
+    return button;
 }
 
-// DISPLAY AI RESPONSE WITH COPY BLOCKS
-function renderAIResponse(content, message) {
-    const pattern = /```text\s*([\s\S]*?)```/gi;
+// =====================================
+// SAFE MARKDOWN RENDERER
+// =====================================
+
+function renderInline(text, parent) {
+    const pattern =
+        /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g;
 
     let lastIndex = 0;
     let match;
 
-    while ((match = pattern.exec(message)) !== null) {
-        const normalText = message.slice(lastIndex, match.index);
+    while ((match = pattern.exec(text)) !== null) {
+        parent.appendChild(
+            document.createTextNode(text.slice(lastIndex, match.index))
+        );
 
-        if (normalText.trim()) {
-            const paragraph = document.createElement("p");
-            paragraph.className = "nexora-response-text";
-            paragraph.textContent = normalText.trim();
-            content.appendChild(paragraph);
+        const token = match[0];
+        let element;
+
+        if (token.startsWith("`")) {
+            element = document.createElement("code");
+            element.textContent = token.slice(1, -1);
+
+        } else if (
+            token.startsWith("**") ||
+            token.startsWith("__")
+        ) {
+            element = document.createElement("strong");
+            element.textContent = token.slice(2, -2);
+
+        } else {
+            element = document.createElement("em");
+            element.textContent = token.slice(1, -1);
         }
 
-        addCopyBlock(content, match[1].trim());
+        parent.appendChild(element);
         lastIndex = pattern.lastIndex;
     }
 
-    const remainingText = message.slice(lastIndex);
+    parent.appendChild(
+        document.createTextNode(text.slice(lastIndex))
+    );
+}
 
-    if (remainingText.trim()) {
-        const paragraph = document.createElement("p");
-        paragraph.className = "nexora-response-text";
-        paragraph.textContent = remainingText.trim();
-        content.appendChild(paragraph);
+function addMarkdownText(parent, text) {
+    const lines = text.split("\n");
+    let paragraph = [];
+    let list = null;
+    let listType = "";
+
+    function flushParagraph() {
+        if (!paragraph.length) return;
+
+        const p = document.createElement("p");
+        renderInline(paragraph.join(" "), p);
+        parent.appendChild(p);
+        paragraph = [];
     }
 
-    if (!message.includes("```text")) {
-        content.textContent = message;
+    function closeList() {
+        if (list) {
+            parent.appendChild(list);
+            list = null;
+            listType = "";
+        }
+    }
+
+    for (const line of lines) {
+        const heading = line.match(/^(#{1,4})\s+(.+)$/);
+
+        const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
+        const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+
+        if (heading) {
+            flushParagraph();
+            closeList();
+
+            const h = document.createElement(
+                `h${Math.min(heading[1].length + 1, 5)}`
+            );
+
+            renderInline(heading[2], h);
+            parent.appendChild(h);
+            continue;
+        }
+
+        if (bullet || numbered) {
+            flushParagraph();
+
+            const type = bullet ? "ul" : "ol";
+
+            if (!list || listType !== type) {
+                closeList();
+                list = document.createElement(type);
+                listType = type;
+            }
+
+            const li = document.createElement("li");
+            renderInline((bullet || numbered)[1], li);
+            list.appendChild(li);
+            continue;
+        }
+
+        if (!line.trim()) {
+            flushParagraph();
+            closeList();
+            continue;
+        }
+
+        closeList();
+        paragraph.push(line.trim());
+    }
+
+    flushParagraph();
+    closeList();
+}
+
+function renderMarkdown(content, message) {
+    const codePattern = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = codePattern.exec(message)) !== null) {
+        const normalText = message.slice(lastIndex, match.index);
+
+        if (normalText.trim()) {
+            addMarkdownText(content, normalText);
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "nexora-copy-block";
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "copy-toolbar";
+
+        const label = document.createElement("span");
+        label.textContent =
+            match[1].toLowerCase() === "text"
+                ? "COPY-READY TEXT"
+                : (match[1] || "CODE").toUpperCase();
+
+        toolbar.appendChild(label);
+        toolbar.appendChild(createCopyButton(match[2].trim()));
+
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.textContent = match[2].trim();
+
+        pre.appendChild(code);
+        wrapper.appendChild(toolbar);
+        wrapper.appendChild(pre);
+
+        content.appendChild(wrapper);
+
+        lastIndex = codePattern.lastIndex;
+    }
+
+    const remaining = message.slice(lastIndex);
+
+    if (remaining.trim()) {
+        addMarkdownText(content, remaining);
     }
 }
 
-// DISPLAY CHAT MESSAGE
+// =====================================
+// DISPLAY MESSAGES
+// =====================================
+
 function addMessage(message, sender) {
-    if (!chatMessages) return;
+    if (!chatMessages) return null;
 
     const messageElement = document.createElement("div");
+
     messageElement.className =
         sender === "user"
             ? "message user-message"
@@ -159,7 +372,14 @@ function addMessage(message, sender) {
     content.className = "message-content";
 
     if (sender === "ai") {
-        renderAIResponse(content, message);
+        renderMarkdown(content, message);
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "ai-message-toolbar";
+        toolbar.appendChild(createCopyButton(message));
+
+        content.appendChild(toolbar);
+
     } else {
         content.textContent = message;
     }
@@ -168,10 +388,66 @@ function addMessage(message, sender) {
     messageElement.appendChild(content);
 
     chatMessages.appendChild(messageElement);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    messageElement.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+
+    return messageElement;
 }
 
-// SEND MESSAGE TO GEMINI THROUGH BACKEND
+// =====================================
+// TYPEWRITER EFFECT
+// =====================================
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function typeResponse(reply) {
+    if (!chatMessages) return;
+
+    const messageElement = addMessage("", "ai");
+    if (!messageElement) return;
+
+    const content = messageElement.querySelector(".message-content");
+
+    const toolbar = content.querySelector(".ai-message-toolbar");
+    toolbar?.remove();
+
+    const display = document.createElement("div");
+    display.className = "nexora-stream-content";
+    content.appendChild(display);
+
+    const chars = Array.from(reply);
+    let visibleText = "";
+
+    for (let i = 0; i < chars.length; i += 5) {
+        visibleText += chars.slice(i, i + 5).join("");
+
+        display.replaceChildren();
+        renderMarkdown(display, visibleText);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        await wait(18);
+    }
+
+    display.replaceChildren();
+    renderMarkdown(display, reply);
+
+    const finalToolbar = document.createElement("div");
+    finalToolbar.className = "ai-message-toolbar";
+    finalToolbar.appendChild(createCopyButton(reply));
+
+    content.appendChild(finalToolbar);
+}
+
+// =====================================
+// GEMINI BACKEND CONNECTION
+// =====================================
+
 async function sendToNexora(message) {
     const response = await fetch("/api/chat", {
         method: "POST",
@@ -189,23 +465,39 @@ async function sendToNexora(message) {
         );
     }
 
-    if (typeof data.reply !== "string" || !data.reply.trim()) {
+    if (
+        typeof data.reply !== "string" ||
+        !data.reply.trim()
+    ) {
         throw new Error("NEXORA returned an empty response.");
     }
 
     return data.reply;
 }
 
-// CHAT FORM SUBMISSION
+// =====================================
+// CHAT SUBMISSION
+// =====================================
+
 if (chatForm && chatInput && chatMessages) {
-    chatForm.addEventListener("submit", async function(event) {
+    chatForm.addEventListener("submit", async event => {
         event.preventDefault();
+
+        if (isSending) return;
 
         const message = chatInput.value.trim();
         if (!message) return;
 
+        isSending = true;
+
+        if (chatWelcome) {
+            chatWelcome.hidden = true;
+        }
+
         addMessage(message, "user");
+
         chatInput.value = "";
+        chatInput.style.height = "auto";
 
         if (sendButton) sendButton.disabled = true;
         chatInput.disabled = true;
@@ -214,17 +506,27 @@ if (chatForm && chatInput && chatMessages) {
 
         try {
             const reply = await sendToNexora(message);
-            addMessage(reply, "ai");
+
+            if (chatLoading) chatLoading.hidden = true;
+
+            await typeResponse(reply);
+
+            conversationStarted = true;
 
         } catch (error) {
             console.error("NEXORA Chat Error:", error);
+
+            if (chatLoading) chatLoading.hidden = true;
+
             addMessage(
-                error.message || "Something went wrong. Please try again.",
+                error.message ||
+                "Something went wrong. Please try again.",
                 "ai"
             );
 
         } finally {
-            if (chatLoading) chatLoading.hidden = true;
+            isSending = false;
+
             if (sendButton) sendButton.disabled = false;
 
             chatInput.disabled = false;
@@ -233,6 +535,68 @@ if (chatForm && chatInput && chatMessages) {
     });
 }
 
-// WEBSITE READY
+// =====================================
+// NEW CHAT
+// =====================================
+
+function startNewChat() {
+    if (isSending) return;
+
+    if (chatMessages) {
+        chatMessages.replaceChildren();
+    }
+
+    if (chatWelcome) {
+        chatWelcome.hidden = false;
+    }
+
+    if (chatInput) {
+        chatInput.value = "";
+        chatInput.focus();
+    }
+
+    conversationStarted = false;
+
+    if (chatLoading) {
+        chatLoading.hidden = true;
+    }
+
+    if (workspaceSidebar) {
+        workspaceSidebar.classList.remove("open");
+    }
+}
+
+newChatButton?.addEventListener("click", startNewChat);
+headerNewChat?.addEventListener("click", startNewChat);
+
+// =====================================
+// SUGGESTION CARDS
+// =====================================
+
+$$("[data-prompt]").forEach(card => {
+    card.addEventListener("click", () => {
+        if (!chatInput) return;
+
+        chatInput.value = card.dataset.prompt || "";
+        chatInput.focus();
+
+        chatForm?.requestSubmit();
+    });
+});
+
+// =====================================
+// CHAT INPUT AUTO RESIZE
+// =====================================
+
+chatInput?.addEventListener("input", () => {
+    chatInput.style.height = "auto";
+    chatInput.style.height =
+        Math.min(chatInput.scrollHeight, 150) + "px";
+});
+
+// =====================================
+// INITIALIZE
+// =====================================
+
 console.log("SK NEXORA AI Website Loaded Successfully!");
-console.log("NEXORA Chat Interface Initialized.");
+console.log("NEXORA Chat Workspace Initialized.");
