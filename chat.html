@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080510">
+    <meta name="description" content="SK NEXORA AI Workspace">
+    <title>SK NEXORA AI | Workspace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="workspace-page">
+
+<div class="workspace">
+
+    <aside class="workspace-sidebar" id="workspaceSidebar">
+        <a href="/" class="workspace-brand">
+            <span class="logo-icon">N</span>
+            <span>SK NEXORA <b>AI</b></span>
+        </a>
+
+        <button class="new-chat-btn" id="newChatButton">
+            <span>＋</span> New Chat
+        </button>
+
+        <div class="sidebar-label">AI TOOLS</div>
+
+        <nav class="workspace-tools">
+            <button class="tool-option active" data-tool="chat">
+                <span>💬</span> AI Chat
+            </button>
+
+            <button class="tool-option" data-tool="image">
+                <span>🎨</span> AI Image
+            </button>
+
+            <button class="tool-option" data-tool="voice">
+                <span>🎙️</span> AI Voice
+            </button>
+
+            <button class="tool-option" data-tool="coding">
+                <span>💻</span> AI Coding
+            </button>
+
+            <button class="tool-option" data-tool="photo">
+                <span>🖼️</span> Photo Editor
+            </button>
+
+            <button class="tool-option" data-tool="website">
+                <span>🌐</span> Website Builder
+            </button>
+
+            <button class="tool-option" data-tool="translator">
+                <span>🌍</span> Translator
+            </button>
+
+            <button class="tool-option" data-tool="learning">
+                <span>📚</span> AI Learning
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/" class="sidebar-home">← Back to Homepage</a>
+            <div class="sidebar-branding">
+                Powered by<br>
+                <b>SK KHALEED STUDIO</b>
+            </div>
+        </div>
+    </aside>
+
+    <main class="workspace-main">
+
+        <header class="workspace-header">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                ☰
+            </button>
+
+            <div class="workspace-title">
+                <span class="workspace-avatar">N</span>
+                <div>
+                    <h2>SK NEXORA AI</h2>
+                    <span class="online-status">● Ready to assist</span>
+                </div>
+            </div>
+
+            <button class="header-new-chat" id="headerNewChat">
+                ＋ New Chat
+            </button>
+        </header>
+
+        <section class="workspace-content">
+
+            <div class="chat-welcome" id="chatWelcome">
+                <div class="welcome-orb">N</div>
+
+                <span class="tag">INTELLIGENCE THAT BUILDS THE FUTURE</span>
+
+                <h1>How can I help you today?</h1>
+
+                <p>
+                    Ask questions, create ideas, write code
+                    and explore the power of AI.
+                </p>
+
+                <div class="suggestion-grid">
+                    <button class="suggestion-card" data-prompt="Help me write a professional message.">
+                        <span>✍️</span>
+                        <b>Write anything</b>
+                        <small>Create professional content</small>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="Teach me how to build a website step by step.">
+                        <span>💻</span>
+                        <b>Build a website</b>
+                        <small>Plan and develop projects</small>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="Explain an interesting technology topic.">
+                        <span>🧠</span>
+                        <b>Learn something</b>
+                        <small>Explore new knowledge</small>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="Help me generate a creative image prompt.">
+                        <span>🎨</span>
+                        <b>Explore creativity</b>
+                        <small>Develop creative ideas</small>
+                    </button>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <div class="chat-loading" id="chatLoading" hidden>
+                <span class="typing-dots">● ● ●</span>
+                NEXORA is typing...
+            </div>
+
+        </section>
+
+        <footer class="workspace-input-area">
+
+            <div class="selected-tool" id="selectedTool">
+                <span>💬</span>
+                <span>AI Chat</span>
+            </div>
+
+            <form class="chat-input-area" id="chatForm">
+                <textarea
+                    id="chatInput"
+                    placeholder="Message SK NEXORA AI..."
+                    rows="1"
+                    maxlength="10000"
+                    required
+                ></textarea>
+
+                <button type="submit" id="sendButton" aria-label="Send message">
+                    ➤
+                </button>
+            </form>
+
+            <p class="chat-disclaimer">
+                AI responses may contain mistakes. Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
