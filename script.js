@@ -464,7 +464,7 @@ function fileToBase64(file) {
 }
 
 async function sendToNexora(message, image = null) {
-    const response = await fetch("/api/chat", {
+    const response = await fetch("/api/assistant", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
