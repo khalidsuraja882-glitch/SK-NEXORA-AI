@@ -138,7 +138,6 @@ function selectTool(toolName) {
     });
 
     workspaceSidebar?.classList.remove("open");
-
     chatInput?.focus();
 }
 
@@ -503,6 +502,78 @@ async function sendToNexora(message, image = null) {
 }
 
 // =====================================
+// IMAGE DESCRIPTION GENERATOR
+// =====================================
+
+async function generateImageDescription(imageData, originalPrompt) {
+    const descriptionRequest = `
+The image attached is the image SK NEXORA AI has just generated.
+
+The original user's request was:
+"${originalPrompt}"
+
+Study the actual attached image carefully.
+
+Return exactly these two sections:
+
+NEXORA_INTRO:
+Write a short, natural sentence introducing the generated image.
+Make it sound like a helpful AI assistant presenting its result.
+
+NEXORA_DESCRIPTION:
+Describe the actual visible contents of the image in a useful,
+natural way. Mention the main subject, visible clothing or objects,
+colors, background and composition when relevant.
+
+IMPORTANT:
+- Use the same language as the original user's request.
+- If the user wrote Hausa, use natural Hausa.
+- Do not claim to see details that are not visible.
+- Do not invent names, identities, history or cultural meanings.
+- Do not repeat the original prompt as if it were image analysis.
+- Keep the introduction short.
+- Make the description informative but not unnecessarily long.
+- Do not generate another image.
+`;
+
+    const result = await sendToNexora(
+        descriptionRequest,
+        imageData
+    );
+
+    if (result.type !== "chat" || !result.reply) {
+        throw new Error("Unable to describe the generated image.");
+    }
+
+    const reply = result.reply.trim();
+
+    const introMatch = reply.match(
+        /NEXORA_INTRO\s*:\s*([\s\S]*?)(?=NEXORA_DESCRIPTION\s*:|$)/i
+    );
+
+    const descriptionMatch = reply.match(
+        /NEXORA_DESCRIPTION\s*:\s*([\s\S]*)/i
+    );
+
+    let introduction = introMatch?.[1]?.trim() || "";
+    let description = descriptionMatch?.[1]?.trim() || "";
+
+    // FALLBACK IF GEMINI DOES NOT FOLLOW THE FORMAT.
+    if (!introduction || !description) {
+        introduction = "Your image has been generated successfully.";
+        description = reply
+            .replace(/NEXORA_INTRO\s*:/gi, "")
+            .replace(/NEXORA_DESCRIPTION\s*:/gi, "")
+            .trim();
+    }
+
+    return {
+        introduction,
+        description
+    };
+}
+
+// =====================================
 // DISPLAY GENERATED IMAGE
 // =====================================
 
@@ -510,6 +581,8 @@ function displayGeneratedImage(image, mimeType) {
     const imageURL = `data:${mimeType};base64,${image}`;
 
     const imageContainer = document.createElement("div");
+
+    imageContainer.className = "nexora-generated-image";
 
     imageContainer.style.cssText = `
         margin: 12px 0 20px;
@@ -631,8 +704,6 @@ if (chatForm && chatInput && chatMessages) {
                 imageData
             );
 
-            if (chatLoading) chatLoading.hidden = true;
-
             // =================================
             // AI CHAT RESPONSE
             // =================================
@@ -646,6 +717,8 @@ if (chatForm && chatInput && chatMessages) {
                         "NEXORA returned an empty response."
                     );
                 }
+
+                if (chatLoading) chatLoading.hidden = true;
 
                 await typeResponse(result.reply);
             }
@@ -681,15 +754,51 @@ if (chatForm && chatInput && chatMessages) {
                     data: result.image
                 };
 
-                addMessage(
-                    "Your image has been generated successfully.",
-                    "ai"
-                );
+                // SHOW IMAGE INTRODUCTION AND DESCRIPTION.
+                try {
+                    const imageText = await generateImageDescription(
+                        lastGeneratedImage,
+                        message
+                    );
 
-                displayGeneratedImage(
-                    result.image,
-                    mimeType
-                );
+                    if (chatLoading) chatLoading.hidden = true;
+
+                    // INTRODUCTION ABOVE THE IMAGE.
+                    await typeResponse(imageText.introduction);
+
+                    // GENERATED IMAGE IN THE MIDDLE.
+                    displayGeneratedImage(
+                        result.image,
+                        mimeType
+                    );
+
+                    // DESCRIPTION BELOW THE IMAGE.
+                    await typeResponse(imageText.description);
+
+                } catch (descriptionError) {
+                    console.error(
+                        "NEXORA Image Description Error:",
+                        descriptionError
+                    );
+
+                    if (chatLoading) chatLoading.hidden = true;
+
+                    // STILL DISPLAY THE GENERATED IMAGE
+                    // EVEN IF THE DESCRIPTION REQUEST FAILS.
+                    await typeResponse(
+                        "Your image has been generated successfully."
+                    );
+
+                    displayGeneratedImage(
+                        result.image,
+                        mimeType
+                    );
+
+                    addMessage(
+                        "I could not prepare the image description this time. You can still view and download your image.",
+                        "ai"
+                    );
+                }
             }
 
             else {
@@ -859,4 +968,6 @@ fileInput?.addEventListener("change", () => {
 console.log("SK NEXORA AI Website Loaded Successfully!");
 console.log("NEXORA Chat Workspace Initialized.");
 console.log("NEXORA Generated Image Memory Ready.");
+console.log("NEXORA Image Introduction Ready.");
+console.log("NEXORA Image Description Ready.");
 console.log("NEXORA File Attachment Ready.");
