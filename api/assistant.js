@@ -16,7 +16,11 @@ export default async function handler(req, res) {
     });
   }
 
-  const { message, image } = req.body || {};
+  const {
+    message,
+    image,
+    analyzeGeneratedImage = false
+  } = req.body || {};
 
   if (
     typeof message !== "string" ||
@@ -426,7 +430,29 @@ BUILD • CREATE • INNOVATE.
 
     let action = "CHAT";
 
-    if (detectImageIntent(message)) {
+    // IMPORTANT:
+    // Generated-image analysis must always
+    // enter CHAT mode, never IMAGE mode.
+
+    if (analyzeGeneratedImage === true) {
+
+      if (
+        !image ||
+        typeof image !== "object"
+      ) {
+        return res.status(400).json({
+          error: "Generated image is missing."
+        });
+      }
+
+      action = "CHAT";
+
+      console.log(
+        "[NEXORA ACTION] GENERATED IMAGE ANALYSIS"
+      );
+
+    } else if (detectImageIntent(message)) {
+
       action = "IMAGE";
 
     } else {
