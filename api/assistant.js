@@ -28,95 +28,149 @@ export default async function handler(req, res) {
     });
   }
 
+  // NORMALIZE USER MESSAGE
+  function normalizeText(value) {
+    return value
+      .toLowerCase()
+      .replace(/ƙ/g, "k")
+      .replace(/ɗ/g, "d")
+      .replace(/ɓ/g, "b")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // DETECT CLEAR IMAGE REQUESTS
+  function detectImageIntent(value) {
+    const text = normalizeText(value);
+
+    const patterns = [
+      // Hausa: Ina son ka ba ni hoton computer
+      /\b(?:ina\s*son|inasan|ina\s*so|ina\s*bukatar)\b.*\bhot(?:o|on|an)\b/,
+
+      // Hausa: Ka bani hoton computer
+      /\b(?:ka\s*)?(?:ba\s*ni|bani)\b.*\bhot(?:o|on|an)\b/,
+
+      // Hausa: Aiko min da hoto
+      /\b(?:aiko|turo)\s*(?:min|mani)\b.*\bhot(?:o|on|an)\b/,
+
+      // Hausa: Kirkiri hoto / zana min hoto
+      /\b(?:kirkiri|kirkira|zana|zane)\b.*\b(?:hot(?:o|on|an)|hoto)\b/,
+
+      // English: Create or generate an image
+      /\b(?:generate|create|make|draw|produce)\b.{0,60}\b(?:image|picture|photo|illustration|artwork)\b/,
+
+      // English: Give or send me a picture
+      /\b(?:give|send|show)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo)\b/,
+
+      // English: I want an image
+      /\b(?:i want|i need|can you give me)\b.{0,60}\b(?:image|picture|photo)\b/
+    ];
+
+    return patterns.some(pattern => pattern.test(text));
+  }
+
   const controller = new AbortController();
+
   const timeout = setTimeout(
     () => controller.abort(),
     65000
   );
 
   try {
-    // STEP 1: UNDERSTAND USER INTENT
+    // STEP 1: DETECT USER INTENT
 
-    const intentResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [{
-              text: `
-You are the intent detector for SK NEXORA AI.
+    let action = "CHAT";
 
-Understand the user's actual request in any language.
+    // Hausa and English direct detection first
+    if (detectImageIntent(message)) {
+      action = "IMAGE";
+    } else {
+      // Gemini handles other languages and complex requests
 
-Choose exactly one action:
+      const intentResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": geminiKey
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [{
+                text: `
+You are the multilingual intent detector for SK NEXORA AI.
 
-CHAT:
-Use for questions, explanations, conversations,
-coding help, translations, writing and general tasks.
+Understand the user's actual intention in any language,
+including Hausa, English, Arabic and French.
 
-IMAGE:
-Use only when the user clearly wants you to create,
-generate, draw or produce a new image.
+Return IMAGE when the user wants a new image created,
+generated, drawn, or sent to them.
 
-A question about how images are made is CHAT.
-A request to generate an image is IMAGE.
+Hausa examples that mean IMAGE:
+- Ina son ka ba ni hoton computer.
+- Inasan kabani hotan computer.
+- Ka bani hoton mota.
+- Ina bukatar hoto na fada.
+- Kirkiri min hoto.
+- Zana min hoton gida.
+- Aiko min da hoton jirgin sama.
 
-Return ONLY valid JSON:
-{"action":"CHAT"}
-or
+Return CHAT when the user asks:
+- How do I create an image?
+- Explain image generation.
+- What is this picture?
+- Translate this image prompt.
+- Help me write an image prompt.
+
+Return ONLY one JSON object:
 {"action":"IMAGE"}
+or
+{"action":"CHAT"}
 
 USER MESSAGE:
 ${message.trim()}
 `
-            }]
-          }],
-          generationConfig: {
-            temperature: 0,
-            maxOutputTokens: 30
-          }
-        })
+              }]
+            }],
+            generationConfig: {
+              temperature: 0,
+              maxOutputTokens: 40
+            }
+          })
+        }
+      );
+
+      const intentData = await intentResponse.json();
+
+      if (!intentResponse.ok) {
+        console.error("[NEXORA INTENT ERROR]", intentData);
+
+        return res.status(502).json({
+          error: "Unable to understand your request."
+        });
       }
-    );
 
-    const intentData = await intentResponse.json();
+      const intentText =
+        intentData.candidates?.[0]?.content?.parts
+          ?.map(part => part.text || "")
+          .join("")
+          .trim() || "";
 
-    if (!intentResponse.ok) {
-      console.error("[NEXORA INTENT ERROR]", intentData);
-      return res.status(502).json({
-        error: "Unable to understand your request."
-      });
+      // Read JSON even if Gemini adds extra formatting
+      const actionMatch = intentText.match(
+        /"action"\s*:\s*"(IMAGE|CHAT)"/i
+      );
+
+      if (actionMatch) {
+        action = actionMatch[1].toUpperCase();
+      }
     }
 
-    const intentText =
-      intentData.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("")
-        .trim() || "";
-
-    let action = "CHAT";
-
-    try {
-      const cleanJSON = intentText
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
-
-      const parsed = JSON.parse(cleanJSON);
-
-      if (parsed.action === "IMAGE") {
-        action = "IMAGE";
-      }
-    } catch {
-      action = "CHAT";
-    }
+    console.log("[NEXORA DETECTED ACTION]", action);
 
     // STEP 2: GENERATE IMAGE
 
@@ -135,14 +189,23 @@ ${message.trim()}
               role: "user",
               parts: [{
                 text: `
-Convert this image request into a detailed,
+Convert the user's request into a detailed,
 professional English image-generation prompt.
 
-Preserve the user's intended subject and details.
-Do not add unrelated objects.
-Return only the final image prompt.
+Understand Hausa and other languages correctly.
 
-REQUEST:
+Preserve the exact subject and intended meaning.
+If the user requests a computer, generate a computer.
+If the user requests a king, generate a king.
+Do not replace the requested subject.
+Do not add unrelated objects.
+
+Describe the visual appearance, composition,
+lighting and background where appropriate.
+
+Return ONLY the final English image prompt.
+
+USER REQUEST:
 ${message.trim()}
 `
               }]
@@ -159,6 +222,7 @@ ${message.trim()}
 
       if (!promptResponse.ok) {
         console.error("[NEXORA PROMPT ERROR]", promptData);
+
         return res.status(502).json({
           error: "Unable to prepare your image request."
         });
@@ -175,6 +239,8 @@ ${message.trim()}
           error: "Image prompt is empty."
         });
       }
+
+      // CLOUDFLARE IMAGE GENERATION
 
       const imageResponse = await fetch(
         `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
@@ -196,6 +262,7 @@ ${message.trim()}
 
       if (!imageResponse.ok || !imageData.success) {
         console.error("[NEXORA IMAGE ERROR]", imageData);
+
         return res.status(502).json({
           error: "Image generation failed. Please try again."
         });
@@ -217,7 +284,9 @@ ${message.trim()}
 
     // STEP 3: NORMAL AI CHAT
 
-    const chatParts = [{ text: message.trim() }];
+    const chatParts = [
+      { text: message.trim() }
+    ];
 
     if (image !== undefined && image !== null) {
       const allowedTypes = [
@@ -291,6 +360,7 @@ BUILD • CREATE • INNOVATE.
 
     if (!chatResponse.ok) {
       console.error("[NEXORA CHAT ERROR]", chatData);
+
       return res.status(502).json({
         error: "NEXORA could not generate a response."
       });
