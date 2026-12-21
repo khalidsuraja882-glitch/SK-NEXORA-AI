@@ -77,7 +77,7 @@ let conversationStarted = false;
 let isSending = false;
 let selectedFile = null;
 
-// Stores the latest generated image for follow-up questions.
+// Stores the latest generated image.
 let lastGeneratedImage = null;
 
 // =====================================
@@ -481,13 +481,21 @@ function fileToBase64(file) {
 // SEND TO NEXORA BACKEND
 // =====================================
 
-async function sendToNexora(message, image = null) {
+async function sendToNexora(
+    message,
+    image = null,
+    analyzeGeneratedImage = false
+) {
     const response = await fetch("/api/assistant", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ message, image })
+        body: JSON.stringify({
+            message,
+            image,
+            analyzeGeneratedImage
+        })
     });
 
     const data = await response.json().catch(() => ({}));
@@ -507,22 +515,21 @@ async function sendToNexora(message, image = null) {
 
 async function generateImageDescription(imageData, originalPrompt) {
     const descriptionRequest = `
-The image attached is the image SK NEXORA AI has just generated.
+The attached image is the image SK NEXORA AI has just generated.
 
 The original user's request was:
-"${originalPrompt}"
+${originalPrompt}
 
 Study the actual attached image carefully.
 
 Return exactly these two sections:
 
 NEXORA_INTRO:
-Write a short, natural sentence introducing the generated image.
-Make it sound like a helpful AI assistant presenting its result.
+Write one short, natural sentence introducing the generated image.
 
 NEXORA_DESCRIPTION:
-Describe the actual visible contents of the image in a useful,
-natural way. Mention the main subject, visible clothing or objects,
+Describe the actual visible contents of the image.
+Mention the main subject, visible clothing or objects,
 colors, background and composition when relevant.
 
 IMPORTANT:
@@ -530,15 +537,21 @@ IMPORTANT:
 - If the user wrote Hausa, use natural Hausa.
 - Do not claim to see details that are not visible.
 - Do not invent names, identities, history or cultural meanings.
-- Do not repeat the original prompt as if it were image analysis.
+- Do not merely repeat the original prompt.
 - Keep the introduction short.
-- Make the description informative but not unnecessarily long.
+- Make the description informative.
 - Do not generate another image.
 `;
 
+    // CRITICAL FIX:
+    // Tell the backend that this is generated-image analysis.
+    // This prevents the image intent detector from starting
+    // another image-generation request.
+
     const result = await sendToNexora(
         descriptionRequest,
-        imageData
+        imageData,
+        true
     );
 
     if (result.type !== "chat" || !result.reply) {
@@ -558,9 +571,9 @@ IMPORTANT:
     let introduction = introMatch?.[1]?.trim() || "";
     let description = descriptionMatch?.[1]?.trim() || "";
 
-    // FALLBACK IF GEMINI DOES NOT FOLLOW THE FORMAT.
     if (!introduction || !description) {
         introduction = "Your image has been generated successfully.";
+
         description = reply
             .replace(/NEXORA_INTRO\s*:/gi, "")
             .replace(/NEXORA_DESCRIPTION\s*:/gi, "")
@@ -754,7 +767,6 @@ if (chatForm && chatInput && chatMessages) {
                     data: result.image
                 };
 
-                // SHOW IMAGE INTRODUCTION AND DESCRIPTION.
                 try {
                     const imageText = await generateImageDescription(
                         lastGeneratedImage,
@@ -766,7 +778,7 @@ if (chatForm && chatInput && chatMessages) {
                     // INTRODUCTION ABOVE THE IMAGE.
                     await typeResponse(imageText.introduction);
 
-                    // GENERATED IMAGE IN THE MIDDLE.
+                    // IMAGE IN THE MIDDLE.
                     displayGeneratedImage(
                         result.image,
                         mimeType
@@ -783,8 +795,6 @@ if (chatForm && chatInput && chatMessages) {
 
                     if (chatLoading) chatLoading.hidden = true;
 
-                    // STILL DISPLAY THE GENERATED IMAGE
-                    // EVEN IF THE DESCRIPTION REQUEST FAILS.
                     await typeResponse(
                         "Your image has been generated successfully."
                     );
@@ -863,7 +873,6 @@ function startNewChat() {
         chatInput.focus();
     }
 
-    // RESET CONVERSATION AND IMAGE MEMORY.
     conversationStarted = false;
     lastGeneratedImage = null;
     selectedFile = null;
