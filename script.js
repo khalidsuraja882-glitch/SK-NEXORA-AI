@@ -446,7 +446,13 @@ async function typeResponse(reply) {
 
 // =====================================
 // CHAT SUBMISSION
+// ====================================
+
 // =====================================
+// CHAT SUBMISSION
+// UNIFIED NEXORA AI
+// =====================================
+
 function fileToBase64(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -474,25 +480,15 @@ async function sendToNexora(message, image = null) {
 
     const data = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-        throw new Error(
-            data.error || "Unable to connect to NEXORA AI."
-        );
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || "Unable to connect to NEXORA AI.");
     }
 
-    if (
-        typeof data.reply !== "string" ||
-        !data.reply.trim()
-    ) {
-        throw new Error("NEXORA returned an empty response.");
-    }
-
-    return data.reply;
+    return data;
 }
 
 // =====================================
 // CHAT FORM SUBMISSION
-// AI CHAT + REAL AI IMAGE GENERATION
 // =====================================
 
 if (chatForm && chatInput && chatMessages) {
@@ -504,18 +500,7 @@ if (chatForm && chatInput && chatMessages) {
         const message = chatInput.value.trim();
         const imageFile = selectedFile;
 
-        const activeTool =
-            document.querySelector(".tool-option.active")?.dataset.tool || "chat";
-
         if (!message && !imageFile) return;
-
-        if (activeTool === "image" && imageFile) {
-            addMessage(
-                "Image upload editing is not available yet. Please describe the image you want to generate.",
-                "ai"
-            );
-            return;
-        }
 
         if (imageFile) {
             const allowedTypes = [
@@ -539,10 +524,7 @@ if (chatForm && chatInput && chatMessages) {
 
         if (chatWelcome) chatWelcome.hidden = true;
 
-        addMessage(
-            message || "Please analyze this image.",
-            "user"
-        );
+        addMessage(message || "Please analyze this image.", "user");
 
         chatInput.value = "";
         chatInput.style.height = "auto";
@@ -553,46 +535,51 @@ if (chatForm && chatInput && chatMessages) {
         if (chatLoading) chatLoading.hidden = false;
 
         try {
+            let imageData = null;
 
-            // =====================================
-            // REAL AI IMAGE GENERATION
-            // =====================================
+            if (imageFile) {
+                imageData = {
+                    mimeType: imageFile.type,
+                    data: await fileToBase64(imageFile)
+                };
+            }
 
-            if (activeTool === "image") {
+            const result = await sendToNexora(
+                message || "Please analyze this image.",
+                imageData
+            );
 
-                const response = await fetch("/api/generate-image", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        prompt: message
-                    })
-                });
+            if (chatLoading) chatLoading.hidden = true;
 
-                const result = await response.json();
-
-                if (!response.ok || !result.success || !result.image) {
-                    throw new Error(
-                        result.error || "Image generation failed."
-                    );
+            // AI CHAT RESPONSE
+            if (result.type === "chat") {
+                if (
+                    typeof result.reply !== "string" ||
+                    !result.reply.trim()
+                ) {
+                    throw new Error("NEXORA returned an empty response.");
                 }
 
-                const mimeType = result.mimeType || "image/png";
+                await typeResponse(result.reply);
+            }
+
+            // AI IMAGE RESPONSE
+            else if (result.type === "image") {
+                if (!result.image) {
+                    throw new Error("NEXORA did not return an image.");
+                }
+
+                const mimeType = result.mimeType || "image/jpeg";
 
                 if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
                     throw new Error("The generated image format is not supported.");
                 }
 
-                const imageURL =
-                    `data:${mimeType};base64,${result.image}`;
-
-                if (chatLoading) chatLoading.hidden = true;
+                const imageURL = `data:${mimeType};base64,${result.image}`;
 
                 addMessage("Your image has been generated successfully.", "ai");
 
                 const imageContainer = document.createElement("div");
-
                 imageContainer.style.cssText = `
                     margin: 12px 0 20px;
                     max-width: 520px;
@@ -600,7 +587,6 @@ if (chatForm && chatInput && chatMessages) {
                 `;
 
                 const generatedImage = document.createElement("img");
-
                 generatedImage.src = imageURL;
                 generatedImage.alt = "AI generated image";
 
@@ -613,7 +599,6 @@ if (chatForm && chatInput && chatMessages) {
                 `;
 
                 const downloadButton = document.createElement("a");
-
                 downloadButton.href = imageURL;
                 downloadButton.download = "SK-NEXORA-AI-Image.png";
                 downloadButton.textContent = "Download Image";
@@ -631,46 +616,18 @@ if (chatForm && chatInput && chatMessages) {
 
                 imageContainer.appendChild(generatedImage);
                 imageContainer.appendChild(downloadButton);
-
                 chatMessages.appendChild(imageContainer);
 
                 chatMessages.scrollTop = chatMessages.scrollHeight;
-
-                conversationStarted = true;
-
-            } else {
-
-                // =====================================
-                // NORMAL AI CHAT
-                // =====================================
-
-                let imageData = null;
-
-                if (imageFile) {
-                    const base64 = await fileToBase64(imageFile);
-
-                    imageData = {
-                        mimeType: imageFile.type,
-                        data: base64
-                    };
-                }
-
-                const reply = await sendToNexora(
-                    message || "Please analyze this image.",
-                    imageData
-                );
-
-                if (chatLoading) chatLoading.hidden = true;
-
-                await typeResponse(reply);
-
-                conversationStarted = true;
             }
 
-            // =====================================
-            // CLEAR ATTACHMENT
-            // =====================================
+            else {
+                throw new Error("NEXORA returned an unknown response type.");
+            }
 
+            conversationStarted = true;
+
+            // CLEAR ATTACHMENT
             selectedFile = null;
 
             if (fileInput) fileInput.value = "";
@@ -681,7 +638,6 @@ if (chatForm && chatInput && chatMessages) {
             }
 
         } catch (error) {
-
             console.error("NEXORA Error:", error);
 
             if (chatLoading) chatLoading.hidden = true;
@@ -692,7 +648,6 @@ if (chatForm && chatInput && chatMessages) {
             );
 
         } finally {
-
             isSending = false;
 
             if (sendButton) sendButton.disabled = false;
