@@ -1,3 +1,4 @@
+
 // =====================================
 // SK NEXORA AI
 // CHAT WORKSPACE SYSTEM
@@ -7,7 +8,10 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
 
+// =====================================
 // MOBILE NAVIGATION
+// =====================================
+
 const menuBtn = $("#menuBtn");
 const navLinks = $(".nav-links");
 
@@ -24,7 +28,10 @@ $$(".nav-links a").forEach(link => {
     });
 });
 
+// =====================================
 // COPYRIGHT
+// =====================================
+
 const copyright = $(".copyright");
 
 if (copyright) {
@@ -32,7 +39,10 @@ if (copyright) {
         `© ${new Date().getFullYear()} SK NEXORA AI. All rights reserved.`;
 }
 
+// =====================================
 // SMOOTH SCROLL
+// =====================================
+
 $$('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener("click", function(event) {
         const target = document.querySelector(this.getAttribute("href"));
@@ -60,8 +70,15 @@ const sidebarToggle = $("#sidebarToggle");
 const workspaceSidebar = $("#workspaceSidebar");
 const selectedTool = $("#selectedTool");
 
+const fileInput = $("#fileInput");
+const attachButton = $(".attach-button");
+
 let conversationStarted = false;
 let isSending = false;
+let selectedFile = null;
+
+// Stores the latest generated image for follow-up questions.
+let lastGeneratedImage = null;
 
 // =====================================
 // TOOL CONFIGURATION
@@ -120,11 +137,9 @@ function selectTool(toolName) {
         );
     });
 
-    if (workspaceSidebar) {
-        workspaceSidebar.classList.remove("open");
-    }
+    workspaceSidebar?.classList.remove("open");
 
-    if (chatInput) chatInput.focus();
+    chatInput?.focus();
 }
 
 $$(".tool-option").forEach(button => {
@@ -254,7 +269,6 @@ function addMarkdownText(parent, text) {
 
     for (const line of lines) {
         const heading = line.match(/^(#{1,4})\s+(.+)$/);
-
         const bullet = line.match(/^\s*[-*+]\s+(.+)$/);
         const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
 
@@ -303,7 +317,8 @@ function addMarkdownText(parent, text) {
 }
 
 function renderMarkdown(content, message) {
-    const codePattern = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
+    const codePattern =
+        /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
 
     let lastIndex = 0;
     let match;
@@ -413,8 +428,7 @@ async function typeResponse(reply) {
 
     const content = messageElement.querySelector(".message-content");
 
-    const toolbar = content.querySelector(".ai-message-toolbar");
-    toolbar?.remove();
+    content.querySelector(".ai-message-toolbar")?.remove();
 
     const display = document.createElement("div");
     display.className = "nexora-stream-content";
@@ -445,12 +459,7 @@ async function typeResponse(reply) {
 }
 
 // =====================================
-// CHAT SUBMISSION
-// ====================================
-
-// =====================================
-// CHAT SUBMISSION
-// UNIFIED NEXORA AI
+// FILE TO BASE64
 // =====================================
 
 function fileToBase64(file) {
@@ -469,6 +478,10 @@ function fileToBase64(file) {
     });
 }
 
+// =====================================
+// SEND TO NEXORA BACKEND
+// =====================================
+
 async function sendToNexora(message, image = null) {
     const response = await fetch("/api/assistant", {
         method: "POST",
@@ -481,10 +494,64 @@ async function sendToNexora(message, image = null) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.success) {
-        throw new Error(data.error || "Unable to connect to NEXORA AI.");
+        throw new Error(
+            data.error || "Unable to connect to NEXORA AI."
+        );
     }
 
     return data;
+}
+
+// =====================================
+// DISPLAY GENERATED IMAGE
+// =====================================
+
+function displayGeneratedImage(image, mimeType) {
+    const imageURL = `data:${mimeType};base64,${image}`;
+
+    const imageContainer = document.createElement("div");
+
+    imageContainer.style.cssText = `
+        margin: 12px 0 20px;
+        max-width: 520px;
+        width: 100%;
+    `;
+
+    const generatedImage = document.createElement("img");
+
+    generatedImage.src = imageURL;
+    generatedImage.alt = "AI generated image";
+
+    generatedImage.style.cssText = `
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        border: 1px solid rgba(157, 0, 255, 0.4);
+    `;
+
+    const downloadButton = document.createElement("a");
+
+    downloadButton.href = imageURL;
+    downloadButton.download = "SK-NEXORA-AI-Image.png";
+    downloadButton.textContent = "Download Image";
+
+    downloadButton.style.cssText = `
+        display: inline-block;
+        margin-top: 12px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: #7200ff;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    `;
+
+    imageContainer.appendChild(generatedImage);
+    imageContainer.appendChild(downloadButton);
+
+    chatMessages.appendChild(imageContainer);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 // =====================================
@@ -502,6 +569,7 @@ if (chatForm && chatInput && chatMessages) {
 
         if (!message && !imageFile) return;
 
+        // VALIDATE UPLOADED IMAGE
         if (imageFile) {
             const allowedTypes = [
                 "image/jpeg",
@@ -510,12 +578,18 @@ if (chatForm && chatInput && chatMessages) {
             ];
 
             if (!allowedTypes.includes(imageFile.type)) {
-                addMessage("Please select a JPG, PNG, or WebP image.", "ai");
+                addMessage(
+                    "Please select a JPG, PNG, or WebP image.",
+                    "ai"
+                );
                 return;
             }
 
             if (imageFile.size > 3 * 1024 * 1024) {
-                addMessage("Image must be smaller than 3 MB.", "ai");
+                addMessage(
+                    "Image must be smaller than 3 MB.",
+                    "ai"
+                );
                 return;
             }
         }
@@ -524,7 +598,10 @@ if (chatForm && chatInput && chatMessages) {
 
         if (chatWelcome) chatWelcome.hidden = true;
 
-        addMessage(message || "Please analyze this image.", "user");
+        addMessage(
+            message || "Please analyze this image.",
+            "user"
+        );
 
         chatInput.value = "";
         chatInput.style.height = "auto";
@@ -537,11 +614,16 @@ if (chatForm && chatInput && chatMessages) {
         try {
             let imageData = null;
 
+            // A NEW USER UPLOAD TAKES PRIORITY.
             if (imageFile) {
                 imageData = {
                     mimeType: imageFile.type,
                     data: await fileToBase64(imageFile)
                 };
+
+            // OTHERWISE, USE THE LAST GENERATED IMAGE.
+            } else if (lastGeneratedImage) {
+                imageData = lastGeneratedImage;
             }
 
             const result = await sendToNexora(
@@ -551,86 +633,79 @@ if (chatForm && chatInput && chatMessages) {
 
             if (chatLoading) chatLoading.hidden = true;
 
+            // =================================
             // AI CHAT RESPONSE
+            // =================================
+
             if (result.type === "chat") {
                 if (
                     typeof result.reply !== "string" ||
                     !result.reply.trim()
                 ) {
-                    throw new Error("NEXORA returned an empty response.");
+                    throw new Error(
+                        "NEXORA returned an empty response."
+                    );
                 }
 
                 await typeResponse(result.reply);
             }
 
+            // =================================
             // AI IMAGE RESPONSE
+            // =================================
+
             else if (result.type === "image") {
                 if (!result.image) {
-                    throw new Error("NEXORA did not return an image.");
+                    throw new Error(
+                        "NEXORA did not return an image."
+                    );
                 }
 
                 const mimeType = result.mimeType || "image/jpeg";
 
-                if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
-                    throw new Error("The generated image format is not supported.");
+                if (
+                    ![
+                        "image/png",
+                        "image/jpeg",
+                        "image/webp"
+                    ].includes(mimeType)
+                ) {
+                    throw new Error(
+                        "The generated image format is not supported."
+                    );
                 }
 
-                const imageURL = `data:${mimeType};base64,${result.image}`;
+                // SAVE GENERATED IMAGE FOR FOLLOW-UP QUESTIONS.
+                lastGeneratedImage = {
+                    mimeType,
+                    data: result.image
+                };
 
-                addMessage("Your image has been generated successfully.", "ai");
+                addMessage(
+                    "Your image has been generated successfully.",
+                    "ai"
+                );
 
-                const imageContainer = document.createElement("div");
-                imageContainer.style.cssText = `
-                    margin: 12px 0 20px;
-                    max-width: 520px;
-                    width: 100%;
-                `;
-
-                const generatedImage = document.createElement("img");
-                generatedImage.src = imageURL;
-                generatedImage.alt = "AI generated image";
-
-                generatedImage.style.cssText = `
-                    display: block;
-                    width: 100%;
-                    height: auto;
-                    border-radius: 16px;
-                    border: 1px solid rgba(157, 0, 255, 0.4);
-                `;
-
-                const downloadButton = document.createElement("a");
-                downloadButton.href = imageURL;
-                downloadButton.download = "SK-NEXORA-AI-Image.png";
-                downloadButton.textContent = "Download Image";
-
-                downloadButton.style.cssText = `
-                    display: inline-block;
-                    margin-top: 12px;
-                    padding: 11px 18px;
-                    border-radius: 10px;
-                    background: #7200ff;
-                    color: white;
-                    text-decoration: none;
-                    font-weight: 600;
-                `;
-
-                imageContainer.appendChild(generatedImage);
-                imageContainer.appendChild(downloadButton);
-                chatMessages.appendChild(imageContainer);
-
-                chatMessages.scrollTop = chatMessages.scrollHeight;
+                displayGeneratedImage(
+                    result.image,
+                    mimeType
+                );
             }
 
             else {
-                throw new Error("NEXORA returned an unknown response type.");
+                throw new Error(
+                    "NEXORA returned an unknown response type."
+                );
             }
 
             conversationStarted = true;
 
-            // CLEAR ATTACHMENT
+            // CLEAR UPLOADED ATTACHMENT
             selectedFile = null;
 
-            if (fileInput) fileInput.value = "";
+            if (fileInput) {
+                fileInput.value = "";
+            }
 
             if (filePreview) {
                 filePreview.replaceChildren();
@@ -643,7 +718,8 @@ if (chatForm && chatInput && chatMessages) {
             if (chatLoading) chatLoading.hidden = true;
 
             addMessage(
-                error.message || "Something went wrong. Please try again.",
+                error.message ||
+                "Something went wrong. Please try again.",
                 "ai"
             );
 
@@ -678,7 +754,19 @@ function startNewChat() {
         chatInput.focus();
     }
 
+    // RESET CONVERSATION AND IMAGE MEMORY.
     conversationStarted = false;
+    lastGeneratedImage = null;
+    selectedFile = null;
+
+    if (fileInput) {
+        fileInput.value = "";
+    }
+
+    if (filePreview) {
+        filePreview.replaceChildren();
+        filePreview.hidden = true;
+    }
 
     if (chatLoading) {
         chatLoading.hidden = true;
@@ -713,27 +801,17 @@ $$("[data-prompt]").forEach(card => {
 
 chatInput?.addEventListener("input", () => {
     chatInput.style.height = "auto";
+
     chatInput.style.height =
         Math.min(chatInput.scrollHeight, 150) + "px";
 });
 
 // =====================================
-// INITIALIZE
+// FILE ATTACHMENT
 // =====================================
-
-console.log("SK NEXORA AI Website Loaded Successfully!");
-console.log("NEXORA Chat Workspace Initialized.");
-
-// =====================================
-// FILE ATTACHMENT - SK NEXORA AI
-// =====================================
-
-const fileInput = $("#fileInput");
-const attachButton = $(".attach-button");
-
-let selectedFile = null;
 
 const filePreview = document.createElement("div");
+
 filePreview.className = "nexora-file-preview";
 filePreview.hidden = true;
 
@@ -756,9 +834,13 @@ fileInput?.addEventListener("change", () => {
     fileName.textContent = "📎 " + file.name;
 
     const removeButton = document.createElement("button");
+
     removeButton.type = "button";
     removeButton.textContent = "✕";
-    removeButton.setAttribute("aria-label", "Remove attachment");
+    removeButton.setAttribute(
+        "aria-label",
+        "Remove attachment"
+    );
 
     removeButton.addEventListener("click", () => {
         selectedFile = null;
@@ -770,4 +852,11 @@ fileInput?.addEventListener("change", () => {
     filePreview.append(fileName, removeButton);
 });
 
+// =====================================
+// INITIALIZE
+// =====================================
+
+console.log("SK NEXORA AI Website Loaded Successfully!");
+console.log("NEXORA Chat Workspace Initialized.");
+console.log("NEXORA Generated Image Memory Ready.");
 console.log("NEXORA File Attachment Ready.");
