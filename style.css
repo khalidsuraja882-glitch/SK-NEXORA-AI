@@ -1504,3 +1504,175 @@ footer p {
         opacity: 1;
     }
 }
+
+/* ==================================================
+   SK NEXORA AI
+   WORKSPACE COMPATIBILITY FIXES
+   Preserves existing homepage design
+================================================== */
+
+/* SIDEBAR BRAND */
+.workspace-page .workspace-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 24px;
+    color: var(--white);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.workspace-page .workspace-brand span {
+    color: var(--pink);
+}
+
+/* NEW CHAT BUTTON */
+.workspace-page .new-chat-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: white;
+    transition: .2s;
+}
+
+.workspace-page .new-chat-btn:hover {
+    background: var(--surface-3);
+    border-color: var(--purple);
+}
+
+/* SIDEBAR SECTION LABEL */
+.workspace-page .sidebar-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    padding: 0 12px 12px;
+    text-transform: uppercase;
+}
+
+/* WORKSPACE TOOLS */
+.workspace-page .workspace-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+}
+
+.workspace-page .tool-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #d6cadd;
+    text-align: left;
+    transition: .2s;
+}
+
+.workspace-page .tool-option:hover {
+    background: var(--surface-3);
+    color: white;
+}
+
+.workspace-page .tool-option.active {
+    background: rgba(90,24,154,.25);
+    border-color: var(--border);
+    color: white;
+}
+
+/* SIDEBAR HOME LINK */
+.workspace-page .sidebar-home {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    color: #d6cadd;
+    transition: .2s;
+}
+
+.workspace-page .sidebar-home:hover {
+    background: var(--surface-3);
+    color: white;
+}
+
+/* MOBILE SIDEBAR CLASS USED BY JAVASCRIPT */
+@media (max-width:760px) {
+    .workspace-page .workspace-sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+/* ASSISTANT MESSAGE CLASS USED BY JAVASCRIPT */
+.workspace-page .ai-message {
+    justify-content: flex-start;
+}
+
+.workspace-page .ai-message .message-content {
+    background: transparent;
+    color: #eee6f5;
+    padding-left: 0;
+    border: none;
+}
+
+/* IMAGE AND FILE PREVIEW */
+.workspace-page .nexora-file-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+}
+
+.workspace-page .nexora-file-preview img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.workspace-page .nexora-file-preview button {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: white;
+    font-size: 19px;
+}
+
+/* SUGGESTION CARD TEXT */
+.workspace-page .suggestion-card b {
+    font-size: 14px;
+    color: white;
+}
+
+@media (max-width:760px) {
+    .workspace-page .suggestion-card b {
+        font-size: 12px;
+    }
+}
+
+/* SELECTED TOOL */
+.workspace-page .selected-tool {
+    color: var(--pink);
+}
+
+/* MOBILE WORKSPACE BRAND */
+@media (max-width:760px) {
+    .workspace-page .workspace-brand {
+        font-size: 18px;
+    }
+}
