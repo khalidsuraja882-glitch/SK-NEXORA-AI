@@ -76,6 +76,7 @@ const attachButton = $(".attach-button");
 let conversationStarted = false;
 let isSending = false;
 let selectedFile = null;
+let activeTool = "chat";
 
 // Stores the latest generated image.
 let lastGeneratedImage = null;
@@ -89,38 +90,130 @@ const tools = {
         name: "AI Chat",
         placeholder: "Ask NEXORA anything..."
     },
+
     image: {
         name: "AI Image",
         placeholder: "Describe the image you want to create..."
     },
+
     voice: {
         name: "AI Voice",
-        placeholder: "Describe what you want NEXORA Voice to do..."
+        placeholder: "Describe your voice-over or narration..."
     },
+
     coding: {
         name: "AI Coding",
         placeholder: "Describe your coding project or problem..."
     },
+
     photo: {
         name: "Photo Editor",
-        placeholder: "Describe the photo editing help you need..."
+        placeholder: "Upload a photo or describe the editing help you need..."
     },
+
     website: {
         name: "Website Builder",
         placeholder: "Describe the website you want to build..."
     },
+
     translator: {
         name: "Translator",
         placeholder: "Enter text you want to translate..."
     },
+
     learning: {
         name: "AI Learning",
         placeholder: "What would you like to learn today?"
     }
 };
 
+// =====================================
+// NEXORA TOOL INSTRUCTIONS
+// =====================================
+
+function prepareToolMessage(message) {
+    const instructions = {
+        chat: `
+You are operating in AI CHAT mode.
+Answer naturally, accurately and helpfully.
+`,
+
+        image: `
+You are operating in AI IMAGE mode.
+The user wants an image created.
+Treat the user's request below as an image-generation request.
+Understand the requested subject, environment, style and details.
+`,
+
+        voice: `
+You are operating in AI VOICE mode.
+Help create voice-over scripts, narration, dialogue,
+pronunciation guides and speech content.
+Do not claim to generate or play audio.
+`,
+
+        coding: `
+You are operating in AI CODING mode.
+Act as an expert programming teacher and developer.
+Explain code clearly, provide complete code when requested,
+identify errors and guide the user step by step.
+`,
+
+        photo: `
+You are operating in PHOTO EDITOR mode.
+Help the user understand images and plan photo edits.
+When an image is attached, analyze what is actually visible.
+Provide practical editing instructions.
+Do not claim to have directly edited an image unless
+an edited image is actually returned.
+`,
+
+        website: `
+You are operating in WEBSITE BUILDER mode.
+Help the user plan and build professional websites.
+Provide organized HTML, CSS and JavaScript code.
+Explain where each file and code section belongs.
+`,
+
+        translator: `
+You are operating in TRANSLATOR mode.
+Translate the user's text accurately.
+Preserve its original meaning, tone and context.
+If the target language is unclear, ask which language is needed.
+`,
+
+        learning: `
+You are operating in AI LEARNING mode.
+Teach patiently using clear explanations and examples.
+Break difficult topics into understandable steps.
+Adapt your teaching to the user's learning level.
+`
+    };
+
+    const instruction = instructions[activeTool] || instructions.chat;
+
+    return `
+${instruction}
+
+IMPORTANT:
+The selected tool is ${tools[activeTool].name}.
+Respond to the user's actual request.
+Use the same language as the user whenever possible.
+
+USER REQUEST:
+${message}
+`;
+}
+
+// =====================================
+// TOOL SELECTION
+// =====================================
+
 function selectTool(toolName) {
-    const tool = tools[toolName] || tools.chat;
+    const validTool = tools[toolName] ? toolName : "chat";
+    const tool = tools[validTool];
+
+    activeTool = validTool;
 
     if (selectedTool) {
         selectedTool.textContent = tool.name;
@@ -133,7 +226,7 @@ function selectTool(toolName) {
     $$(".tool-option").forEach(button => {
         button.classList.toggle(
             "active",
-            button.dataset.tool === toolName
+            button.dataset.tool === validTool
         );
     });
 
@@ -153,6 +246,8 @@ const initialTool = params.get("tool");
 
 if (initialTool && tools[initialTool]) {
     selectTool(initialTool);
+} else {
+    selectTool("chat");
 }
 
 // =====================================
@@ -543,11 +638,6 @@ IMPORTANT:
 - Do not generate another image.
 `;
 
-    // CRITICAL FIX:
-    // Tell the backend that this is generated-image analysis.
-    // This prevents the image intent detector from starting
-    // another image-generation request.
-
     const result = await sendToNexora(
         descriptionRequest,
         imageData,
@@ -641,6 +731,20 @@ function displayGeneratedImage(image, mimeType) {
 }
 
 // =====================================
+// FILE PREVIEW
+// =====================================
+
+const filePreview = document.createElement("div");
+
+filePreview.className = "nexora-file-preview";
+filePreview.hidden = true;
+
+chatForm?.parentElement?.insertBefore(
+    filePreview,
+    chatForm
+);
+
+// =====================================
 // CHAT FORM SUBMISSION
 // =====================================
 
@@ -712,8 +816,13 @@ if (chatForm && chatInput && chatMessages) {
                 imageData = lastGeneratedImage;
             }
 
+            // PREPARE MESSAGE FOR THE SELECTED TOOL.
+            const toolMessage = prepareToolMessage(
+                message || "Please analyze this image."
+            );
+
             const result = await sendToNexora(
-                message || "Please analyze this image.",
+                toolMessage,
                 imageData
             );
 
@@ -775,16 +884,13 @@ if (chatForm && chatInput && chatMessages) {
 
                     if (chatLoading) chatLoading.hidden = true;
 
-                    // INTRODUCTION ABOVE THE IMAGE.
                     await typeResponse(imageText.introduction);
 
-                    // IMAGE IN THE MIDDLE.
                     displayGeneratedImage(
                         result.image,
                         mimeType
                     );
 
-                    // DESCRIPTION BELOW THE IMAGE.
                     await typeResponse(imageText.description);
 
                 } catch (descriptionError) {
@@ -871,6 +977,7 @@ function startNewChat() {
     if (chatInput) {
         chatInput.value = "";
         chatInput.focus();
+        chatInput.style.height = "auto";
     }
 
     conversationStarted = false;
@@ -904,7 +1011,7 @@ headerNewChat?.addEventListener("click", startNewChat);
 
 $$("[data-prompt]").forEach(card => {
     card.addEventListener("click", () => {
-        if (!chatInput) return;
+        if (!chatInput || isSending) return;
 
         chatInput.value = card.dataset.prompt || "";
         chatInput.focus();
@@ -927,16 +1034,6 @@ chatInput?.addEventListener("input", () => {
 // =====================================
 // FILE ATTACHMENT
 // =====================================
-
-const filePreview = document.createElement("div");
-
-filePreview.className = "nexora-file-preview";
-filePreview.hidden = true;
-
-chatForm?.parentElement?.insertBefore(
-    filePreview,
-    chatForm
-);
 
 fileInput?.addEventListener("change", () => {
     const file = fileInput.files?.[0];
@@ -976,6 +1073,7 @@ fileInput?.addEventListener("change", () => {
 
 console.log("SK NEXORA AI Website Loaded Successfully!");
 console.log("NEXORA Chat Workspace Initialized.");
+console.log("NEXORA All Tools Initialized.");
 console.log("NEXORA Generated Image Memory Ready.");
 console.log("NEXORA Image Introduction Ready.");
 console.log("NEXORA Image Description Ready.");
