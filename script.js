@@ -80,6 +80,250 @@ let activeTool = "chat";
 
 // Stores the latest generated image.
 let lastGeneratedImage = null;
+// =====================================
+// FIREBASE CHAT HISTORY
+// =====================================
+
+const nexoraFirebase = window.NEXORA_FIREBASE;
+
+let firebaseUser = null;
+let currentConversationId = null;
+let conversationHistory = [];
+let firebaseReady = false;
+
+const chatHistoryList = $("#chatHistoryList");
+
+// =====================================
+// FIREBASE CONVERSATION FUNCTIONS
+// =====================================
+
+async function initializeFirebaseChat() {
+    try {
+        if (!nexoraFirebase) {
+            throw new Error("Firebase connection is unavailable.");
+        }
+
+        await nexoraFirebase.ready;
+
+        firebaseUser = nexoraFirebase.getCurrentUser();
+        firebaseReady = true;
+
+        if (firebaseUser) {
+            await loadChatHistoryList();
+        } else if (chatHistoryList) {
+            chatHistoryList.textContent = "Sign in to save your chats.";
+        }
+
+    } catch (error) {
+        console.error("Firebase initialization error:", error);
+
+        if (chatHistoryList) {
+            chatHistoryList.textContent = "Chat history is unavailable.";
+        }
+    }
+}
+
+// Create a conversation when the user sends the first message.
+async function ensureConversation(firstMessage) {
+    if (!firebaseReady || !firebaseUser) {
+        return null;
+    }
+
+    if (currentConversationId) {
+        return currentConversationId;
+    }
+
+    const title = firstMessage
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 60) || "New Chat";
+
+    currentConversationId =
+        await nexoraFirebase.createConversation(
+            firebaseUser.uid,
+            title
+        );
+
+    await loadChatHistoryList();
+
+    return currentConversationId;
+}
+
+// Save one message to Firestore.
+async function saveChatMessage(role, content) {
+    if (
+        !firebaseReady ||
+        !firebaseUser ||
+        !currentConversationId ||
+        !content
+    ) {
+        return;
+    }
+
+    await nexoraFirebase.saveConversationMessage(
+        firebaseUser.uid,
+        currentConversationId,
+        role,
+        content
+    );
+}
+
+// Merge consecutive messages with the same role.
+// Gemini conversation history must alternate user/model roles.
+function normalizeConversationHistory(messages) {
+    const normalized = [];
+
+    for (const item of messages) {
+        if (
+            !item ||
+            !["user", "assistant"].includes(item.role) ||
+            typeof item.content !== "string" ||
+            !item.content.trim()
+        ) {
+            continue;
+        }
+
+        const previous = normalized[normalized.length - 1];
+
+        if (previous && previous.role === item.role) {
+            previous.content += "\n\n" + item.content;
+        } else {
+            normalized.push({
+                role: item.role,
+                content: item.content
+            });
+        }
+    }
+
+    return normalized;
+}
+
+// Display saved conversations in the sidebar.
+async function loadChatHistoryList() {
+    if (!chatHistoryList) return;
+
+    if (!firebaseReady || !firebaseUser) {
+        chatHistoryList.textContent = "Sign in to save your chats.";
+        return;
+    }
+
+    try {
+        const conversations =
+            await nexoraFirebase.getConversations(firebaseUser.uid);
+
+        chatHistoryList.replaceChildren();
+
+        if (!conversations.length) {
+            const empty = document.createElement("p");
+            empty.className = "chat-history-empty";
+            empty.textContent = "No conversations yet.";
+            chatHistoryList.appendChild(empty);
+            return;
+        }
+
+        conversations.forEach(conversation => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "chat-history-item";
+            button.textContent = conversation.title || "New Chat";
+            button.dataset.conversationId = conversation.id;
+
+            if (conversation.id === currentConversationId) {
+                button.classList.add("active");
+            }
+
+            button.addEventListener("click", () => {
+                openSavedConversation(conversation.id);
+            });
+
+            chatHistoryList.appendChild(button);
+        });
+
+    } catch (error) {
+        console.error("Unable to load chat history:", error);
+        chatHistoryList.textContent = "Unable to load conversations.";
+    }
+}
+
+// Open an existing conversation.
+async function openSavedConversation(conversationId) {
+    if (isSending || !firebaseUser || !firebaseReady) return;
+
+    try {
+        const messages =
+            await nexoraFirebase.getConversationMessages(
+                firebaseUser.uid,
+                conversationId
+            );
+
+        currentConversationId = conversationId;
+
+        conversationHistory = messages
+            .filter(item =>
+                ["user", "assistant"].includes(item.role) &&
+                typeof item.content === "string"
+            )
+            .map(item => ({
+                role: item.role,
+                content: item.content
+            }));
+
+        conversationHistory =
+            normalizeConversationHistory(conversationHistory);
+
+        if (chatMessages) {
+            chatMessages.replaceChildren();
+        }
+
+        if (chatWelcome) {
+            chatWelcome.hidden = true;
+        }
+
+        // Restore saved text messages.
+        messages.forEach(item => {
+            if (item.role === "user") {
+                addMessage(item.content, "user");
+            } else if (item.role === "assistant") {
+                addMessage(item.content, "ai");
+            }
+        });
+
+        conversationStarted = messages.length > 0;
+        lastGeneratedImage = null;
+        selectedFile = null;
+
+        if (fileInput) fileInput.value = "";
+
+        if (filePreview) {
+            filePreview.replaceChildren();
+            filePreview.hidden = true;
+        }
+
+        if (workspaceSidebar) {
+            workspaceSidebar.classList.remove("open");
+        }
+
+        await loadChatHistoryList();
+
+    } catch (error) {
+        console.error("Unable to open conversation:", error);
+
+        addMessage(
+            "Unable to open this conversation. Please try again.",
+            "ai"
+        );
+    }
+}
+
+// Start a new conversation without deleting old ones.
+function resetConversationHistory() {
+    currentConversationId = null;
+    conversationHistory = [];
+}
+
+// Start Firebase after its authentication state is ready.
+initializeFirebaseChat();
 
 // =====================================
 // TOOL CONFIGURATION
@@ -579,7 +823,8 @@ function fileToBase64(file) {
 async function sendToNexora(
     message,
     image = null,
-    analyzeGeneratedImage = false
+    analyzeGeneratedImage = false,
+    history = []
 ) {
     const response = await fetch("/api/assistant", {
         method: "POST",
@@ -589,7 +834,8 @@ async function sendToNexora(
         body: JSON.stringify({
             message,
             image,
-            analyzeGeneratedImage
+            analyzeGeneratedImage,
+            history: analyzeGeneratedImage ? [] : history
         })
     });
 
@@ -801,7 +1047,31 @@ if (chatForm && chatInput && chatMessages) {
 
         if (chatLoading) chatLoading.hidden = false;
 
-        try {
+                try {
+            // Keep previous messages separate from the current message.
+            const historyForRequest =
+                normalizeConversationHistory(conversationHistory)
+                    .slice(-20);
+
+            const savedUserMessage =
+                (message || "Please analyze this image.") +
+                (imageFile ? "\n[Image attachment]" : "");
+
+            // Save the user message before contacting the AI.
+            try {
+                await ensureConversation(
+                    message || "Image conversation"
+                );
+
+                await saveChatMessage("user", savedUserMessage);
+
+            } catch (saveError) {
+                console.error(
+                    "Could not save user message:",
+                    saveError
+                );
+            }
+
             let imageData = null;
 
             // A NEW USER UPLOAD TAKES PRIORITY.
@@ -821,9 +1091,11 @@ if (chatForm && chatInput && chatMessages) {
                 message || "Please analyze this image."
             );
 
-            const result = await sendToNexora(
+                        const result = await sendToNexora(
                 toolMessage,
-                imageData
+                imageData,
+                false,
+                historyForRequest
             );
 
             // =================================
@@ -842,7 +1114,30 @@ if (chatForm && chatInput && chatMessages) {
 
                 if (chatLoading) chatLoading.hidden = true;
 
-                await typeResponse(result.reply);
+                                await typeResponse(result.reply);
+
+                conversationHistory.push({
+                    role: "user",
+                    content: savedUserMessage
+                });
+
+                conversationHistory.push({
+                    role: "assistant",
+                    content: result.reply
+                });
+
+                conversationHistory =
+                    normalizeConversationHistory(conversationHistory);
+
+                try {
+                    await saveChatMessage("assistant", result.reply);
+                    await loadChatHistoryList();
+                } catch (saveError) {
+                    console.error(
+                        "Could not save NEXORA response:",
+                        saveError
+                    );
+                }
             }
 
             // =================================
@@ -885,6 +1180,41 @@ if (chatForm && chatInput && chatMessages) {
                     if (chatLoading) chatLoading.hidden = true;
 
                     await typeResponse(imageText.introduction);
+                                        const savedImageResponse =
+                        "[Image generated: " +
+                        (message || "AI generated image") +
+                        "]\n\n" +
+                        imageText.introduction +
+                        "\n\n" +
+                        imageText.description;
+
+                    conversationHistory.push({
+                        role: "user",
+                        content: savedUserMessage
+                    });
+
+                    conversationHistory.push({
+                        role: "assistant",
+                        content: savedImageResponse
+                    });
+
+                    conversationHistory =
+                        normalizeConversationHistory(conversationHistory);
+
+                    try {
+                        await saveChatMessage(
+                            "assistant",
+                            savedImageResponse
+                        );
+
+                        await loadChatHistoryList();
+
+                    } catch (saveError) {
+                        console.error(
+                            "Could not save image conversation:",
+                            saveError
+                        );
+                    }
 
                     displayGeneratedImage(
                         result.image,
@@ -980,7 +1310,8 @@ function startNewChat() {
         chatInput.style.height = "auto";
     }
 
-    conversationStarted = false;
+        conversationStarted = false;
+    resetConversationHistory();
     lastGeneratedImage = null;
     selectedFile = null;
 
