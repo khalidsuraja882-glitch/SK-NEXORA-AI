@@ -2,6 +2,19 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
+    getFirestore,
+    collection,
+    doc,
+    addDoc,
+    getDocs,
+    getDoc,
+    query,
+    orderBy,
+    serverTimestamp,
+    setDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+import {
     getAuth,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
@@ -14,7 +27,6 @@ import {
     browserLocalPersistence,
     setPersistence
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
 // =====================================
 // SK NEXORA AI - FIREBASE AUTHENTICATION
 // Powered by SK KHALEED STUDIO
@@ -29,8 +41,10 @@ const firebaseConfig = {
     appId: "1:832201102996:web:c637ad626ca93f09ef4681"
 };
 
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 // Keep the user signed in across browser restarts.
 await setPersistence(auth, browserLocalPersistence);
@@ -42,6 +56,160 @@ googleProvider.setCustomParameters({
 
 const isWorkspace =
     window.location.pathname.replace(/\/+$/, "") === "/chat";
+
+// =====================================
+// SK NEXORA AI - FIRESTORE DATABASE
+// =====================================
+
+const authReady = new Promise((resolve, reject) => {
+    let unsubscribe;
+
+    unsubscribe = onAuthStateChanged(
+        auth,
+        (user) => {
+            if (unsubscribe) unsubscribe();
+            resolve(user);
+        },
+        reject
+    );
+});
+
+function verifyUser(uid) {
+    const user = auth.currentUser;
+
+    if (!user || !uid || user.uid !== uid) {
+        throw new Error("Unauthorized database access.");
+    }
+
+    return user;
+}
+
+async function createConversation(uid, title = "New Chat") {
+    verifyUser(uid);
+
+    const conversationsRef = collection(
+        db,
+        "users",
+        uid,
+        "conversations"
+    );
+
+    const conversation = await addDoc(conversationsRef, {
+        title: String(title).slice(0, 100),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+    });
+
+    return conversation.id;
+}
+
+async function getConversations(uid) {
+    verifyUser(uid);
+
+    const conversationsRef = collection(
+        db,
+        "users",
+        uid,
+        "conversations"
+    );
+
+    const conversationsQuery = query(
+        conversationsRef,
+        orderBy("updatedAt", "desc")
+    );
+
+    const snapshot = await getDocs(conversationsQuery);
+
+    return snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+    }));
+}
+
+async function saveConversationMessage(
+    uid,
+    conversationId,
+    role,
+    content
+) {
+    verifyUser(uid);
+
+    if (!["user", "assistant"].includes(role)) {
+        throw new Error("Invalid message role.");
+    }
+
+    if (typeof content !== "string" || !content.trim()) {
+        throw new Error("Message cannot be empty.");
+    }
+
+    const conversationRef = doc(
+        db,
+        "users",
+        uid,
+        "conversations",
+        conversationId
+    );
+
+    const conversationSnapshot = await getDoc(conversationRef);
+
+    if (!conversationSnapshot.exists()) {
+        throw new Error("Conversation not found.");
+    }
+
+    const messagesRef = collection(
+        conversationRef,
+        "messages"
+    );
+
+    await addDoc(messagesRef, {
+        role,
+        content: content.slice(0, 20000),
+        createdAt: serverTimestamp()
+    });
+
+    await setDoc(conversationRef, {
+        updatedAt: serverTimestamp()
+    }, {
+        merge: true
+    });
+}
+
+async function getConversationMessages(uid, conversationId) {
+    verifyUser(uid);
+
+    const messagesRef = collection(
+        db,
+        "users",
+        uid,
+        "conversations",
+        conversationId,
+        "messages"
+    );
+
+    const messagesQuery = query(
+        messagesRef,
+        orderBy("createdAt", "asc")
+    );
+
+    const snapshot = await getDocs(messagesQuery);
+
+    return snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+    }));
+}
+
+// Make Firebase available to the classic script.js file.
+window.NEXORA_FIREBASE = {
+    auth,
+    db,
+    ready: authReady,
+    getCurrentUser: () => auth.currentUser,
+    createConversation,
+    getConversations,
+    saveConversationMessage,
+    getConversationMessages
+};
 
 // =====================================
 // MESSAGE DISPLAY
