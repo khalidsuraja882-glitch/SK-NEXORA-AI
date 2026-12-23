@@ -17,10 +17,11 @@ export default async function handler(req, res) {
   }
 
   const {
-    message,
-    image,
-    analyzeGeneratedImage = false
-  } = req.body || {};
+  message,
+  image,
+  analyzeGeneratedImage = false,
+  history = []
+} = req.body || {};
 
   if (
     typeof message !== "string" ||
@@ -31,7 +32,57 @@ export default async function handler(req, res) {
       error: "Please enter a valid message."
     });
   }
+// =====================================
+// CONVERSATION HISTORY VALIDATION
+// =====================================
 
+if (!Array.isArray(history) || history.length > 20) {
+  return res.status(400).json({
+    error: "Invalid conversation history."
+  });
+}
+
+const validHistory = [];
+
+for (const item of history) {
+  if (
+    !item ||
+    !["user", "assistant"].includes(item.role) ||
+    typeof item.content !== "string" ||
+    !item.content.trim() ||
+    item.content.length > 4000
+  ) {
+    return res.status(400).json({
+      error: "Invalid conversation message."
+    });
+  }
+
+  validHistory.push({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{
+      text: item.content.slice(0, 4000)
+    }]
+  });
+}
+
+// Gemini conversation must begin with a user message.
+while (validHistory.length && validHistory[0].role === "model") {
+  validHistory.shift();
+}
+
+// Avoid consecutive messages with the same role.
+const conversationHistory = [];
+
+for (const item of validHistory) {
+  if (
+    conversationHistory.length &&
+    conversationHistory[conversationHistory.length - 1].role === item.role
+  ) {
+    conversationHistory[conversationHistory.length - 1] = item;
+  } else {
+    conversationHistory.push(item);
+  }
+}
   // =====================================
   // SK NEXORA AI
   // UNIFIED INTELLIGENCE BRAIN v2.0
@@ -752,10 +803,13 @@ Return ONLY the final English image prompt.
             }]
           },
 
-          contents: [{
-            role: "user",
-            parts: chatParts
-          }],
+          contents: [
+  ...(analyzeGeneratedImage ? [] : conversationHistory),
+  {
+    role: "user",
+    parts: chatParts
+  }
+],
 
           generationConfig: {
             maxOutputTokens: 1200,
