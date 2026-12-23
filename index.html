@@ -1,178 +1,350 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ha">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090514">
-  <meta name="description" content="SK NEXORA AI - Intelligence That Builds the Future.">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08050f">
   <title>SK NEXORA AI</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
   <div class="app-shell">
-
-    <!-- BACKGROUND EFFECTS -->
-    <div class="background-glow glow-one"></div>
-    <div class="background-glow glow-two"></div>
-
-    <!-- WELCOME SCREEN -->
-    <section id="welcomeScreen" class="welcome-screen">
-
-      <nav class="welcome-nav">
-        <a href="#" class="brand">
-          <span class="brand-icon">N</span>
-          <span>SK NEXORA AI</span>
-        </a>
-
-        <button class="nav-login" id="showLoginBtn">
-          Log In
-        </button>
-      </nav>
-
-      <main class="welcome-content">
-
-        <div class="hero-badge">
-          <span class="status-dot"></span>
-          YOUR ALL-IN-ONE AI ASSISTANT
-        </div>
-
-        <h1>
-          Intelligence That
-          <span>Builds the Future.</span>
-        </h1>
-
-        <p class="hero-description">
-          Think smarter, create faster, learn anything and bring
-          your ideas to life with SK NEXORA AI.
-        </p>
-
-        <div class="hero-actions">
-          <button id="getStartedBtn" class="primary-button">
-            Get Started <span>→</span>
-          </button>
-
-          <button id="heroLoginBtn" class="secondary-button">
-            Log In
-          </button>
-        </div>
-
-        <div class="hero-preview">
-          <div class="preview-top">
-            <div class="preview-brand">
-              <span class="mini-logo">N</span>
-              <span>SK NEXORA AI</span>
-            </div>
-            <span class="online-status">● Online</span>
-          </div>
-
-          <div class="preview-message">
-            <div class="ai-avatar">N</div>
-            <div>
-              <strong>NEXORA</strong>
-              <p>Hello! What would you like to create today?</p>
-            </div>
-          </div>
-
-          <div class="preview-input">
-            <span>Ask anything...</span>
-            <span class="preview-send">↑</span>
-          </div>
-        </div>
-
-      </main>
-
-      <footer class="welcome-footer">
-        Powered by <strong>SK KHALEED STUDIO</strong>
-      </footer>
-
-    </section>
-
-
-    <!-- AUTH SCREEN -->
-    <section id="authScreen" class="auth-screen hidden">
-
-      <button id="backWelcomeBtn" class="back-button">
-        ← Back
-      </button>
-
-      <div class="auth-card">
-
-        <div class="auth-logo">N</div>
-
-        <h2 id="authTitle">Welcome Back</h2>
-
-        <p id="authSubtitle">
-          Log in to continue to SK NEXORA AI.
-        </p>
-
-        <form id="authForm">
-
-          <div id="nameField" class="form-group hidden">
-            <label for="authName">Full Name</label>
-            <input
-              type="text"
-              id="authName"
-              placeholder="Enter your name"
-              autocomplete="name"
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="authEmail">Email Address</label>
-            <input
-              type="email"
-              id="authEmail"
-              placeholder="Enter your email"
-              autocomplete="email"
-              required
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="authPassword">Password</label>
-            <input
-              type="password"
-              id="authPassword"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            >
-          </div>
-
-          <p id="authMessage" class="auth-message"></p>
-
-          <button type="submit" id="authSubmitBtn" class="primary-button auth-submit">
-            Log In
-          </button>
-
-        </form>
-
-        <p class="auth-switch">
-          <span id="authSwitchText">Don't have an account?</span>
-          <button id="authSwitchBtn" type="button">Create Account</button>
-        </p>
-
-        <div class="auth-footer">
-          Powered by SK KHALEED STUDIO
-        </div>
-
+    <!-- WELCOME / AUTH -->
+    <section id="welcomeScreen" class="welcome-screen screen">
+      <div class="welcome-glow glow-one"></div><div class="welcome-glow glow-two"></div>
+      <div class="welcome-content">
+        <div class="brand-mark brand-mark-large"><span>N</span></div>
+        <div class="brand-name">SK NEXORA</div><div class="brand-ai">AI</div>
+        <div class="welcome-line"></div>
+        <h1>Welcome to<br><strong>SK NEXORA <em>AI</em></strong></h1>
+        <p class="welcome-subtitle">Your Smart AI Assistant</p>
+        <button class="primary-btn wide-btn" id="getStartedBtn">Get Started <span>→</span></button>
+        <button class="outline-btn wide-btn" id="showLoginBtn">Login</button>
+        <p class="welcome-footer">Chat <b>•</b> Learn <b>•</b> Create <b>•</b> Automate</p>
       </div>
-
     </section>
 
+    <section id="authScreen" class="auth-screen screen hidden">
+      <button class="back-btn" id="authBackBtn">← Back</button>
+      <div class="auth-card">
+        <div class="brand-mark"><span>N</span></div>
+        <div class="brand-name">SK NEXORA <small>AI</small></div>
+        <h1 id="authTitle">Create your account</h1>
+        <p class="muted">Sign in to continue to your AI assistant.</p>
+        <form id="authForm">
+          <label class="field-label">Full name</label>
+          <input id="authName" class="field" type="text" placeholder="Your name" autocomplete="name">
+          <label class="field-label">Email address</label>
+          <input id="authEmail" class="field" type="email" placeholder="name@example.com" required autocomplete="email">
+          <label class="field-label">Password</label>
+          <input id="authPassword" class="field" type="password" placeholder="At least 6 characters" required autocomplete="current-password">
+          <button class="primary-btn wide-btn" id="authSubmit" type="submit">Create account</button>
+        </form>
+        <button class="google-btn wide-btn" id="googleBtn">Continue with Google</button>
+        <p class="auth-switch" id="authSwitch">Already have an account? <button type="button">Login</button></p>
+        <p class="status-text" id="authStatus" role="status"></p>
+      </div>
+    </section>
+
+    <!-- MAIN APP -->
+    <section id="mainScreen" class="main-screen screen hidden">
+      <header class="topbar">
+        <button class="brand-lockup" id="homeBtn" aria-label="SK NEXORA home">
+          <span class="brand-mark brand-mark-small"><span>N</span></span>
+          <span class="brand-lockup-text">SK NEXORA<small>AI</small></span>
+        </button>
+        <div class="top-actions">
+          <button class="icon-btn" id="newChatBtn" aria-label="New chat">▱</button>
+          <button class="icon-btn" id="menuBtn" aria-label="Open menu">⋮</button>
+        </div>
+      </header>
+
+      <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+          <button class="primary-btn new-chat-side" id="sideNewChat">＋ New chat</button>
+          <p class="side-label">MENU</p>
+          <button class="nav-item active" data-page="chatPage"><span>◉</span> AI Chat</button>
+          <button class="nav-item" data-page="imagePage"><span>✦</span> Create image</button>
+          <button class="nav-item" data-page="historyPage"><span>▤</span> Chat history</button>
+          <button class="nav-item" data-page="settingsPage"><span>⚙</span> Settings</button>
+          <div class="sidebar-bottom">
+            <div class="user-mini"><div class="avatar" id="sideAvatar">S</div><div><strong id="sideUserName">SK NEXORA AI</strong><small id="sideUserEmail">Personal Account</small></div></div>
+            <button class="nav-item" id="signOutBtn"><span>↪</span> Sign out</button>
+          </div>
+        </aside>
+
+        <main class="content-area">
+          <!-- CHAT -->
+          <section id="chatPage" class="page active-page">
+            <div class="page-heading chat-heading">
+              <div><span class="eyebrow">YOUR AI ASSISTANT</span><h1>How can I help you?</h1><p>Tambaya, koyi, rubuta ko ƙirƙiri wani abu.</p></div>
+              <span class="online-pill"><i></i> ONLINE</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+              <div class="empty-chat" id="emptyChat">
+                <div class="empty-orb"><span>N</span></div>
+                <h2>Welcome to SK NEXORA AI</h2>
+                <p>Your ideas start here. What would you like to do today?</p>
+                <div class="suggestion-grid">
+                  <button class="suggestion" data-prompt="Help me learn something new">✧ <span><b>Learn something</b><small>Understand a new topic</small></span></button>
+                  <button class="suggestion" data-prompt="Help me write a professional message">✎ <span><b>Write for me</b><small>Messages, ideas and plans</small></span></button>
+                  <button class="suggestion" data-prompt="Give me creative ideas for a project">◇ <span><b>Get ideas</b><small>Explore creative possibilities</small></span></button>
+                  <button class="suggestion" data-page="imagePage">▧ <span><b>Create an image</b><small>Turn a prompt into artwork</small></span></button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-wrap">
+              <form id="chatForm" class="composer">
+                <button class="composer-plus" type="button" id="attachBtn" aria-label="More options">＋</button>
+                <textarea id="chatInput" rows="1" placeholder="Reply to SK NEXORA AI..." aria-label="Message"></textarea>
+                <button class="mic-btn" type="button" title="Voice input">♩</button>
+                <button class="send-btn" type="submit" aria-label="Send message">↑</button>
+              </form>
+              <p class="composer-note">SK NEXORA AI can make mistakes. Check important information.</p>
+            </div>
+          </section>
+
+          <!-- IMAGE GENERATION -->
+          <section id="imagePage" class="page">
+            <div class="page-heading"><span class="eyebrow">CREATIVE STUDIO</span><h1>Create image</h1><p>Describe the image you want SK NEXORA AI to create.</p></div>
+            <div class="tool-card">
+              <div class="tool-icon">✦</div><h2>AI Image Generator</h2>
+              <label class="field-label" for="imagePrompt">Image description</label>
+              <textarea id="imagePrompt" class="field prompt-field" rows="4" placeholder="A futuristic purple and blue neon logo..."></textarea>
+              <div class="tool-options"><label>Style<select id="imageStyle" class="field"><option>Realistic</option><option>3D</option><option>Anime</option><option>Digital art</option><option>Logo</option></select></label><label>Shape<select id="imageRatio" class="field"><option>Square</option><option>Portrait</option><option>Landscape</option></select></label></div>
+              <button class="primary-btn wide-btn" id="generateImageBtn">✦ Generate image</button>
+              <p class="status-text" id="imageStatus" role="status"></p>
+              <div id="generatedImage" class="generated-image"></div>
+            </div>
+          </section>
+
+          <!-- HISTORY -->
+          <section id="historyPage" class="page">
+            <div class="page-heading"><span class="eyebrow">YOUR CONVERSATIONS</span><h1>Chat history</h1><p>Continue a previous conversation.</p></div>
+            <div id="historyList" class="history-list"><div class="empty-state">No saved conversations yet.</div></div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section id="settingsPage" class="page">
+            <div class="page-heading"><span class="eyebrow">PREFERENCES</span><h1>Settings</h1><p>Manage your experience with SK NEXORA AI</p></div>
+            <div class="settings-card account-card">
+              <div class="account-row"><div class="avatar avatar-large" id="profileAvatar">S</div><div class="account-info"><strong id="profileName">SK NEXORA AI</strong><small>Personal Account</small></div><button class="small-outline" id="editProfileBtn">Edit</button></div>
+              <div class="setting-row"><span class="setting-icon">◉</span><div><strong>Profile</strong><small>Name, photo &amp; account details</small></div><button class="row-arrow" id="profileRowBtn">›</button></div>
+              <div class="setting-row"><span class="setting-icon">◎</span><div><strong>Language</strong><small>Hausa (Nigeria)</small></div><span class="row-arrow">›</span></div>
+              <div class="setting-row"><span class="setting-icon">☾</span><div><strong>Dark Mode</strong><small>Always on</small></div><span class="toggle on"></span></div>
+              <div class="setting-row"><span class="setting-icon">♧</span><div><strong>Notifications</strong><small>Messages &amp; updates</small></div><button class="toggle on" id="notificationToggle" aria-label="Toggle notifications"></button></div>
+            </div>
+            <button class="settings-card danger-row" id="clearHistoryBtn"><span class="setting-icon danger-icon">▤</span><div><strong>Clear Chat History</strong><small>Delete all conversations</small></div><span class="row-arrow">›</span></button>
+            <button class="settings-card setting-row about-row" id="aboutBtn"><span class="setting-icon">ⓘ</span><div><strong>About</strong><small>Version 1.0.0</small></div><span class="row-arrow">›</span></button>
+            <p class="status-text" id="settingsStatus" role="status"></p>
+          </section>
+        </main>
+      </div>
+      <nav class="mobile-nav">
+        <button class="active" data-page="chatPage"><span>◉</span><small>Chat</small></button>
+        <button data-page="imagePage"><span>✦</span><small>Create</small></button>
+        <button data-page="historyPage"><span>▤</span><small>History</small></button>
+        <button data-page="settingsPage"><span>⚙</span><small>Settings</small></button>
+      </nav>
+    </section>
   </div>
 
-  <script src="script.js"></script>
-  <script type="module" src="firebase-auth.js"></script>
+  <!-- PROFILE EDIT DIALOG -->
+  <dialog id="profileDialog" class="modal">
+    <form method="dialog" id="profileForm">
+      <div class="modal-head"><h2>Edit profile</h2><button class="close-btn" value="cancel">×</button></div>
+      <label class="field-label" for="profileNameInput">Display name</label>
+      <input class="field" id="profileNameInput" placeholder="Your name">
+      <div class="modal-actions"><button class="outline-btn" value="cancel">Cancel</button><button class="primary-btn" id="saveProfileBtn" value="save">Save changes</button></div>
+    </form>
+  </dialog>
 
+  <script type="module">
+    /*
+      SETUP:
+      1) Add your Firebase web-app config below.
+      2) Deploy backend routes POST /api/chat and POST /api/image.
+      3) Keep Gemini and Cloudflare secrets on the backend, never in this HTML.
+    */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, where, orderBy, getDocs, serverTimestamp, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const welcome = $("welcomeScreen"), authScreen = $("authScreen"), main = $("mainScreen");
+    let app, auth, db, currentUser = null, isSignup = true, activeChatId = null, messages = [];
+    const firebaseReady = !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    function showScreen(screen) {
+      [welcome, authScreen, main].forEach(s => s.classList.add("hidden"));
+      screen.classList.remove("hidden");
+    }
+    function setStatus(id, text, error=false) {
+      const el = $(id); if (el) { el.textContent = text; el.classList.toggle("error", error); }
+    }
+    function initFirebase() {
+      if (!firebaseReady) return false;
+      app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
+      onAuthStateChanged(auth, async user => {
+        currentUser = user;
+        if (user) { showScreen(main); updateUserUI(); await loadHistory(); }
+        else showScreen(welcome);
+      });
+      return true;
+    }
+    function updateUserUI() {
+      const name = currentUser?.displayName || currentUser?.email?.split("@")[0] || "SK NEXORA AI";
+      $("sideUserName").textContent = name; $("profileName").textContent = name;
+      $("sideUserEmail").textContent = currentUser?.email || "Personal Account";
+      $("sideAvatar").textContent = name.charAt(0).toUpperCase();
+      $("profileAvatar").textContent = name.charAt(0).toUpperCase();
+    }
+    $("getStartedBtn").onclick = () => openAuth(true);
+    $("showLoginBtn").onclick = () => openAuth(false);
+    $("authBackBtn").onclick = () => showScreen(welcome);
+    $("authSwitch").querySelector("button").onclick = () => openAuth(!isSignup);
+    function openAuth(signup) {
+      isSignup = signup; $("authTitle").textContent = signup ? "Create your account" : "Welcome back";
+      $("authSubmit").textContent = signup ? "Create account" : "Login";
+      $("authName").classList.toggle("hidden", !signup);
+      $("authName").previousElementSibling.classList.toggle("hidden", !signup);
+      $("authSwitch").innerHTML = signup ? 'Already have an account? <button type="button">Login</button>' : 'New to SK NEXORA? <button type="button">Create account</button>';
+      $("authSwitch").querySelector("button").onclick = () => openAuth(!isSignup);
+      showScreen(authScreen);
+    }
+    $("authForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!firebaseReady) return setStatus("authStatus", "Add your Firebase configuration in index.html first.", true);
+      const email = $("authEmail").value.trim(), password = $("authPassword").value;
+      try {
+        setStatus("authStatus", "Please wait...");
+        if (isSignup) {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const name = $("authName").value.trim();
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else await signInWithEmailAndPassword(auth, email, password);
+        setStatus("authStatus", "");
+      } catch (err) { setStatus("authStatus", err.message, true); }
+    });
+    $("googleBtn").onclick = async () => {
+      if (!firebaseReady) return setStatus("authStatus", "Add your Firebase configuration in index.html first.", true);
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch(err) { setStatus("authStatus", err.message, true); }
+    };
+    $("signOutBtn").onclick = () => auth && signOut(auth);
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.toggle("active-page", p.id === pageId));
+      document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+      $("sidebar").classList.remove("sidebar-open");
+    }
+    document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => switchPage(b.dataset.page)));
+    $("menuBtn").onclick = () => $("sidebar").classList.toggle("sidebar-open");
+    $("homeBtn").onclick = () => switchPage("chatPage");
+    $("newChatBtn").onclick = $("sideNewChat").onclick = () => startNewChat();
+    function startNewChat() {
+      activeChatId = null; messages = []; $("chatMessages").innerHTML = ""; $("chatMessages").append($("emptyChat"));
+      $("emptyChat").classList.remove("hidden"); $("chatInput").value = ""; switchPage("chatPage");
+    }
+    document.querySelectorAll(".suggestion").forEach(b => b.onclick = () => {
+      if (b.dataset.page) switchPage(b.dataset.page);
+      else { $("chatInput").value = b.dataset.prompt; $("chatInput").focus(); }
+    });
+    $("chatInput").addEventListener("input", e => {
+      e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px";
+    });
+    function addMessage(role, text) {
+      $("emptyChat").classList.add("hidden");
+      const el = document.createElement("article"); el.className = "message " + role;
+      const who = document.createElement("div"); who.className = "message-avatar"; who.textContent = role === "user" ? (currentUser?.displayName?.[0] || "Y") : "N";
+      const body = document.createElement("div"); body.className = "message-body";
+      const label = document.createElement("small"); label.textContent = role === "user" ? "You" : "SK NEXORA AI";
+      const content = document.createElement("p"); content.textContent = text;
+      body.append(label, content); el.append(who, body); $("chatMessages").append(el);
+      $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+      return content;
+    }
+    $("chatForm").onsubmit = async e => {
+      e.preventDefault(); const prompt = $("chatInput").value.trim(); if (!prompt) return;
+      $("chatInput").value = ""; $("chatInput").style.height = "auto";
+      messages.push({ role:"user", content:prompt }); addMessage("user", prompt);
+      const answerNode = addMessage("assistant", "Thinking...");
+      try {
+        const response = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ message:prompt, history:messages.slice(-12), userId:currentUser?.uid }) });
+        if (!response.ok) throw new Error("AI service error (" + response.status + ")");
+        const data = await response.json(); const answer = data.reply || data.text || "No response received.";
+        answerNode.textContent = answer; messages.push({ role:"assistant", content:answer });
+        await saveChat(prompt, answer);
+      } catch(err) { answerNode.textContent = "An samu matsala wajen haɗawa da AI: " + err.message + ". Duba backend ɗinka (/api/chat)."; }
+    };
+    async function saveChat(prompt, answer) {
+      if (!db || !currentUser) return;
+      try {
+        if (!activeChatId) {
+          const ref = await addDoc(collection(db,"chats"), { uid:currentUser.uid, title:prompt.slice(0,55), messages:[], updatedAt:serverTimestamp() });
+          activeChatId = ref.id;
+        }
+        const ref = doc(db,"chats",activeChatId);
+        await updateDoc(ref,{ messages, updatedAt:serverTimestamp(), title:messages[0]?.content?.slice(0,55) || prompt.slice(0,55) });
+        await loadHistory();
+      } catch(err) { console.warn("Could not save chat", err); }
+    }
+    async function loadHistory() {
+      if (!db || !currentUser) return;
+      try {
+        const q = query(collection(db,"chats"),where("uid","==",currentUser.uid),orderBy("updatedAt","desc"));
+        const snap = await getDocs(q), list = $("historyList"); list.innerHTML = "";
+        if (snap.empty) { list.innerHTML = '<div class="empty-state">No saved conversations yet.</div>'; return; }
+        snap.forEach(item => {
+          const data = item.data(), button = document.createElement("button"); button.className = "history-item";
+          const title = document.createElement("strong"); title.textContent = data.title || "New chat";
+          const sub = document.createElement("small"); sub.textContent = "Open conversation";
+          button.append(title,sub); button.onclick = () => { activeChatId=item.id; messages=data.messages||[]; $("chatMessages").innerHTML=""; $("emptyChat").classList.add("hidden"); messages.forEach(m=>addMessage(m.role==="user"?"user":"assistant",m.content)); switchPage("chatPage"); };
+          list.append(button);
+        });
+      } catch(err) { console.warn("History load error",err); }
+    }
+    $("editProfileBtn").onclick = $("profileRowBtn").onclick = () => {
+      $("profileNameInput").value = currentUser?.displayName || ""; $("profileDialog").showModal();
+    };
+    $("profileForm").onsubmit = async e => {
+      if (e.submitter?.value !== "save") return;
+      e.preventDefault(); if (!auth?.currentUser) return;
+      try { await updateProfile(auth.currentUser,{displayName:$("profileNameInput").value.trim()}); updateUserUI(); $("profileDialog").close(); setStatus("settingsStatus","Profile updated."); }
+      catch(err) { setStatus("settingsStatus",err.message,true); }
+    };
+    $("clearHistoryBtn").onclick = async () => {
+      if (!db || !currentUser) return setStatus("settingsStatus","Sign in and connect Firebase to manage chat history.",true);
+      if (!confirm("Delete all your saved conversations?")) return;
+      const q=query(collection(db,"chats"),where("uid","==",currentUser.uid)), snap=await getDocs(q);
+      await Promise.all(snap.docs.map(item=>deleteDoc(doc(db,"chats",item.id))));
+      startNewChat(); await loadHistory(); setStatus("settingsStatus","Chat history cleared.");
+    };
+    $("aboutBtn").onclick = () => setStatus("settingsStatus","SK NEXORA AI • Version 1.0.0");
+    $("notificationToggle").onclick = e => e.currentTarget.classList.toggle("on");
+
+    $("generateImageBtn").onclick = async () => {
+      const prompt=$("imagePrompt").value.trim(); if(!prompt) return setStatus("imageStatus","Please describe your image.",true);
+      setStatus("imageStatus","Generating image...");
+      try {
+        const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,style:$("imageStyle").value,ratio:$("imageRatio").value,userId:currentUser?.uid})});
+        if(!response.ok) throw new Error("Image service error ("+response.status+")");
+        const data=await response.json(), url=data.imageUrl||data.url;
+        if(!url) throw new Error("Backend did not return imageUrl.");
+        const img=document.createElement("img"); img.src=url; img.alt="AI generated image"; $("generatedImage").replaceChildren(img);
+        setStatus("imageStatus","Image created successfully.");
+      } catch(err) { setStatus("imageStatus","Image generation failed: "+err.message+". Check your Cloudflare backend route.",true); }
+    };
+
+    if (!initFirebase()) showScreen(welcome);
+  </script>
 </body>
 </html>
