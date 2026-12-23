@@ -10,7 +10,9 @@ import {
     sendPasswordResetEmail,
     onAuthStateChanged,
     signOut,
-    updateProfile
+    updateProfile,
+    browserLocalPersistence,
+    setPersistence
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 // =====================================
@@ -29,6 +31,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+// Keep the user signed in across browser restarts.
+await setPersistence(auth, browserLocalPersistence);
 const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
