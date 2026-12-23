@@ -204,7 +204,13 @@ window.NEXORA_FIREBASE = {
     auth,
     db,
     ready: authReady,
+
     getCurrentUser: () => auth.currentUser,
+
+    subscribeAuth: (callback) => {
+        return onAuthStateChanged(auth, callback);
+    },
+
     createConversation,
     getConversations,
     saveConversationMessage,
