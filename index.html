@@ -2,402 +2,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080510">
-    <meta name="description" content="SK NEXORA AI - Intelligence That Builds the Future.">
-    <title>SK NEXORA AI | Official Website</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090514">
+  <meta name="description" content="SK NEXORA AI - Intelligence That Builds the Future.">
+
+  <title>SK NEXORA AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-<!-- WELCOME SCREEN -->
-<section class="auth-screen welcome-screen" id="welcomeScreen">
-    <div class="auth-background"></div>
+  <div class="app-shell">
 
-    <div class="auth-container">
-        <div class="auth-logo">
-            <span class="auth-logo-icon">N</span>
-            <h2>SK NEXORA <b>AI</b></h2>
-        </div>
+    <!-- BACKGROUND EFFECTS -->
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
 
-        <span class="auth-tag">INTELLIGENCE THAT BUILDS THE FUTURE</span>
+    <!-- WELCOME SCREEN -->
+    <section id="welcomeScreen" class="welcome-screen">
 
-        <h1>Welcome to<br><span>SK NEXORA AI</span></h1>
+      <nav class="welcome-nav">
+        <a href="#" class="brand">
+          <span class="brand-icon">N</span>
+          <span>SK NEXORA AI</span>
+        </a>
 
-        <p>Your Smart AI Assistant</p>
-
-        <div class="auth-actions">
-            <button class="primary-btn" type="button"
-                onclick="showAuthScreen('signupScreen')">
-                Get Started →
-            </button>
-
-            <button class="secondary-btn" type="button"
-                onclick="showAuthScreen('loginScreen')">
-                Login
-            </button>
-        </div>
-
-        <div class="auth-powered">
-            Powered by <b>SK KHALEED STUDIO</b>
-        </div>
-    </div>
-</section>
-
-<!-- CREATE ACCOUNT SCREEN -->
-<section class="auth-screen" id="signupScreen" hidden>
-    <div class="auth-background"></div>
-
-    <div class="auth-container">
-        <button class="auth-back" type="button"
-            onclick="showAuthScreen('welcomeScreen')">
-            ← Back
+        <button class="nav-login" id="showLoginBtn">
+          Log In
         </button>
+      </nav>
 
-        <div class="auth-logo">
-            <span class="auth-logo-icon">N</span>
-            <h2>SK NEXORA <b>AI</b></h2>
+      <main class="welcome-content">
+
+        <div class="hero-badge">
+          <span class="status-dot"></span>
+          YOUR ALL-IN-ONE AI ASSISTANT
         </div>
 
-        <h1>Create Account</h1>
-        <p>Join the future of intelligent technology.</p>
+        <h1>
+          Intelligence That
+          <span>Builds the Future.</span>
+        </h1>
 
-        <form class="auth-form" id="signupForm">
-            <label for="signupName">Full Name</label>
-            <input type="text" id="signupName"
-                placeholder="Enter your full name" required>
-
-            <label for="signupEmail">Email Address</label>
-            <input type="email" id="signupEmail"
-                placeholder="Enter your email" required>
-
-            <label for="signupPassword">Password</label>
-            <input type="password" id="signupPassword"
-                placeholder="Create a password" minlength="8" required>
-
-            <label for="confirmPassword">Confirm Password</label>
-            <input type="password" id="confirmPassword"
-                placeholder="Confirm your password" minlength="8" required>
-
-            <label class="auth-terms">
-                <input type="checkbox" id="acceptTerms" required>
-                <span>I agree to the Terms and Privacy Policy.</span>
-            </label>
-
-            <button class="primary-btn" type="submit">
-                Create Account →
-            </button>
-        </form>
-
-        <div class="auth-divider"><span>OR</span></div>
-
-        <button class="google-btn" type="button"
-            id="signupGoogleButton">
-            Continue with Google
-        </button>
-
-        <p class="auth-switch">
-            Already have an account?
-            <button type="button"
-                onclick="showAuthScreen('loginScreen')">
-                Login
-            </button>
+        <p class="hero-description">
+          Think smarter, create faster, learn anything and bring
+          your ideas to life with SK NEXORA AI.
         </p>
-    </div>
-</section>
 
-<!-- LOGIN SCREEN -->
-<section class="auth-screen" id="loginScreen" hidden>
-    <div class="auth-background"></div>
+        <div class="hero-actions">
+          <button id="getStartedBtn" class="primary-button">
+            Get Started <span>→</span>
+          </button>
 
-    <div class="auth-container">
-        <button class="auth-back" type="button"
-            onclick="showAuthScreen('welcomeScreen')">
-            ← Back
-        </button>
-
-        <div class="auth-logo">
-            <span class="auth-logo-icon">N</span>
-            <h2>SK NEXORA <b>AI</b></h2>
+          <button id="heroLoginBtn" class="secondary-button">
+            Log In
+          </button>
         </div>
 
-        <h1>Welcome Back</h1>
-        <p>Login to continue to your AI workspace.</p>
+        <div class="hero-preview">
+          <div class="preview-top">
+            <div class="preview-brand">
+              <span class="mini-logo">N</span>
+              <span>SK NEXORA AI</span>
+            </div>
+            <span class="online-status">● Online</span>
+          </div>
 
-        <form class="auth-form" id="loginForm">
-            <label for="loginEmail">Email Address</label>
-            <input type="email" id="loginEmail"
-                placeholder="Enter your email" required>
+          <div class="preview-message">
+            <div class="ai-avatar">N</div>
+            <div>
+              <strong>NEXORA</strong>
+              <p>Hello! What would you like to create today?</p>
+            </div>
+          </div>
 
-            <label for="loginPassword">Password</label>
-            <input type="password" id="loginPassword"
-                placeholder="Enter your password" required>
+          <div class="preview-input">
+            <span>Ask anything...</span>
+            <span class="preview-send">↑</span>
+          </div>
+        </div>
 
-            <button class="forgot-link" type="button"
-                onclick="showAuthScreen('forgotScreen')">
-                Forgot Password?
-            </button>
+      </main>
 
-            <button class="primary-btn" type="submit">
-                Login →
-            </button>
-        </form>
+      <footer class="welcome-footer">
+        Powered by <strong>SK KHALEED STUDIO</strong>
+      </footer>
 
-        <div class="auth-divider"><span>OR</span></div>
+    </section>
 
-        <button class="google-btn" type="button"
-            id="loginGoogleButton">
-            Continue with Google
-        </button>
 
-        <p class="auth-switch">
-            Don't have an account?
-            <button type="button"
-                onclick="showAuthScreen('signupScreen')">
-                Sign Up
-            </button>
+    <!-- AUTH SCREEN -->
+    <section id="authScreen" class="auth-screen hidden">
+
+      <button id="backWelcomeBtn" class="back-button">
+        ← Back
+      </button>
+
+      <div class="auth-card">
+
+        <div class="auth-logo">N</div>
+
+        <h2 id="authTitle">Welcome Back</h2>
+
+        <p id="authSubtitle">
+          Log in to continue to SK NEXORA AI.
         </p>
-    </div>
-</section>
 
-<!-- FORGOT PASSWORD SCREEN -->
-<section class="auth-screen" id="forgotScreen" hidden>
-    <div class="auth-background"></div>
+        <form id="authForm">
 
-    <div class="auth-container">
-        <button class="auth-back" type="button"
-            onclick="showAuthScreen('loginScreen')">
-            ← Back to Login
-        </button>
+          <div id="nameField" class="form-group hidden">
+            <label for="authName">Full Name</label>
+            <input
+              type="text"
+              id="authName"
+              placeholder="Enter your name"
+              autocomplete="name"
+            >
+          </div>
 
-        <div class="auth-logo">
-            <span class="auth-logo-icon">N</span>
-            <h2>SK NEXORA <b>AI</b></h2>
-        </div>
+          <div class="form-group">
+            <label for="authEmail">Email Address</label>
+            <input
+              type="email"
+              id="authEmail"
+              placeholder="Enter your email"
+              autocomplete="email"
+              required
+            >
+          </div>
 
-        <h1>Forgot Password?</h1>
-        <p>Enter your email address to request a password reset.</p>
+          <div class="form-group">
+            <label for="authPassword">Password</label>
+            <input
+              type="password"
+              id="authPassword"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+          </div>
 
-        <form class="auth-form" id="forgotForm">
-            <label for="resetEmail">Email Address</label>
-            <input type="email" id="resetEmail"
-                placeholder="Enter your registered email" required>
+          <p id="authMessage" class="auth-message"></p>
 
-            <button class="primary-btn" type="submit">
-                Send Reset Link →
-            </button>
+          <button type="submit" id="authSubmitBtn" class="primary-button auth-submit">
+            Log In
+          </button>
+
         </form>
 
         <p class="auth-switch">
-            Remember your password?
-            <button type="button"
-                onclick="showAuthScreen('loginScreen')">
-                Login
-            </button>
-        </p>
-    </div>
-</section>
-
-<!-- MAIN HOMEPAGE -->
-<div id="mainWebsite" hidden>
-
-<header class="navbar">
-    <a href="/" class="logo">
-        <span class="logo-icon">N</span>
-        <span>SK NEXORA <b>AI</b></span>
-    </a>
-
-    <nav class="nav-links">
-        <a href="#home" class="active">Home</a>
-        <a href="#tools">AI Tools</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-    </nav>
-
-    <div class="nav-actions">
-        <button class="login-btn" type="button"
-            onclick="showAuthScreen('loginScreen')">
-            Login
-        </button>
-
-        <button class="signup-btn" type="button"
-            onclick="showAuthScreen('signupScreen')">
-            Get Started
-        </button>
-    </div>
-
-    <button class="menu-btn" id="menuBtn"
-        aria-label="Open menu">☰</button>
-</header>
-
-<main>
-
-<section class="hero" id="home">
-    <div class="hero-content">
-        <span class="tag">✦ NEXT GENERATION AI PLATFORM</span>
-
-        <h1>Welcome to<br><span>SK NEXORA AI</span></h1>
-
-        <h2>Intelligence That Builds the Future.</h2>
-
-        <p>
-            Discover a smarter way to communicate, create,
-            learn and innovate. Explore powerful AI tools
-            in one intelligent platform.
+          <span id="authSwitchText">Don't have an account?</span>
+          <button id="authSwitchBtn" type="button">Create Account</button>
         </p>
 
-        <div class="hero-buttons">
-            <a href="/chat" class="primary-btn">Start AI Chat →</a>
-            <a href="#tools" class="secondary-btn">Explore Tools</a>
+        <div class="auth-footer">
+          Powered by SK KHALEED STUDIO
         </div>
-    </div>
 
-    <div class="hero-visual">
-        <div class="ai-orb">
-            <div class="orb-letter">N</div>
-        </div>
-        <p>YOUR INTELLIGENT AI PLATFORM</p>
-    </div>
-</section>
+      </div>
 
-<section class="tools-section" id="tools">
-    <div class="section-heading">
-        <span>POWERFUL TECHNOLOGY</span>
-        <h2>Explore Our <b>AI Tools</b></h2>
-        <p>Everything you need in one intelligent workspace.</p>
-    </div>
+    </section>
 
-    <div class="tools-grid">
+  </div>
 
-        <a href="/chat" class="tool-card">
-            <div class="tool-icon">💬</div>
-            <h3>AI Chat</h3>
-            <p>Ask questions and get intelligent answers.</p>
-            <span>Open Tool →</span>
-        </a>
-
-        <a href="/chat?tool=image" class="tool-card">
-            <div class="tool-icon">🎨</div>
-            <h3>AI Image</h3>
-            <p>Create images from your creative ideas.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=voice" class="tool-card">
-            <div class="tool-icon">🎙️</div>
-            <h3>AI Voice</h3>
-            <p>Explore voice-based AI experiences.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=coding" class="tool-card">
-            <div class="tool-icon">💻</div>
-            <h3>AI Coding</h3>
-            <p>Write and understand programming code.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=photo" class="tool-card">
-            <div class="tool-icon">🖼️</div>
-            <h3>Photo Editor</h3>
-            <p>Explore AI-powered photo editing.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=website" class="tool-card">
-            <div class="tool-icon">🌐</div>
-            <h3>Website Builder</h3>
-            <p>Plan and create beautiful websites.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=translator" class="tool-card">
-            <div class="tool-icon">🌍</div>
-            <h3>AI Translator</h3>
-            <p>Translate text between languages.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-        <a href="/chat?tool=learning" class="tool-card">
-            <div class="tool-icon">📚</div>
-            <h3>AI Learning</h3>
-            <p>Learn subjects and develop new skills.</p>
-            <span>Explore Tool →</span>
-        </a>
-
-    </div>
-</section>
-
-<section class="about-section" id="about">
-    <div class="about-content">
-        <span class="tag">ABOUT OUR PLATFORM</span>
-        <h2>Meet <span>SK NEXORA AI</span></h2>
-
-        <p>
-            SK NEXORA AI is an artificial intelligence
-            platform designed to help people communicate,
-            create, learn and innovate.
-
-            Our mission is to make AI simple, accessible
-            and useful for everyone.
-        </p>
-
-        <a href="/chat" class="primary-btn">Enter AI Workspace →</a>
-    </div>
-
-    <div class="about-features">
-        <div>✦ Intelligent AI Assistance</div>
-        <div>✦ Modern User Experience</div>
-        <div>✦ Multiple AI Tools</div>
-        <div>✦ Mobile Friendly Design</div>
-        <div>✦ Built for Innovation</div>
-    </div>
-</section>
-
-<section class="cta-section">
-    <h2>Ready to Explore the Future?</h2>
-    <p>Start your journey with SK NEXORA AI today.</p>
-    <a href="/chat" class="primary-btn">Start Chatting →</a>
-</section>
-
-</main>
-
-<footer id="contact">
-    <div class="footer-logo">SK NEXORA AI</div>
-    <p>Intelligence That Builds the Future.</p>
-    <p class="copyright">© 2026 SK NEXORA AI. All rights reserved.</p>
-    <p class="powered">Powered by SK KHALEED STUDIO</p>
-</footer>
-
-</div>
-
-<script src="script.js"></script>
-
-<script>
-function showAuthScreen(screenId) {
-    const screens = document.querySelectorAll(".auth-screen");
-
-    screens.forEach(screen => {
-        screen.hidden = screen.id !== screenId;
-    });
-
-    const website = document.getElementById("mainWebsite");
-
-    if (website) {
-        website.hidden = true;
-    }
-
-    window.scrollTo({ top: 0, behavior: "instant" });
-}
-
-/* Initial screen */
-document.addEventListener("DOMContentLoaded", () => {
-    showAuthScreen("welcomeScreen");
-});
-</script>
-
-<script type="module" src="firebase-auth.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="firebase-auth.js"></script>
 
 </body>
 </html>
