@@ -51,7 +51,16 @@
             <button class="tool-option" data-tool="learning">
                 <span>📚</span> AI Learning
             </button>
-        </nav>
+                </nav>
+
+        <!-- CHAT HISTORY -->
+        <div class="chat-history-section">
+            <div class="sidebar-label">RECENT CHATS</div>
+
+            <div class="chat-history-list" id="chatHistoryList">
+                <p class="chat-history-empty">Your conversations will appear here.</p>
+            </div>
+        </div>
 
         <div class="sidebar-bottom">
             <a href="/" class="sidebar-home">
@@ -200,7 +209,7 @@
 
 </div>
 
-<script src="script.js"></script>
 <script type="module" src="firebase-auth.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
